@@ -16,8 +16,10 @@ import {
   Globe,
   Award
 } from 'lucide-react';
-import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
+import { PlacementPoster } from '../data/placementPostersData';
+import { usePlacementPosters } from '../hooks/useAcademyData';
 import { useModalScrollLock } from '../utils/modalScrollLock';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface PlacementGalleryProps {
   limit?: number;
@@ -40,6 +42,7 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
   showViewAllLink = false,
   className = ""
 }) => {
+  const { posters: placementPosters } = usePlacementPosters();
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedPoster, setSelectedPoster] = useState<PlacementPoster | null>(null);
@@ -61,20 +64,20 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
   // Filter Categories
   const categories = useMemo(() => {
     return [
-      { key: 'All', label: 'All', count: PLACEMENT_POSTERS.length },
-      { key: 'Videography', label: 'Videography', count: PLACEMENT_POSTERS.filter(p => p.category === 'Videography').length },
-      { key: 'Photography', label: 'Photography', count: PLACEMENT_POSTERS.filter(p => p.category === 'Photography').length },
-      { key: 'Editing', label: 'Editing', count: PLACEMENT_POSTERS.filter(p => p.category === 'Editing').length },
-      { key: 'Design', label: 'Design', count: PLACEMENT_POSTERS.filter(p => p.category === 'Design').length },
-      { key: 'Faculty', label: 'Instructors & Faculty', count: PLACEMENT_POSTERS.filter(p => p.category === 'Faculty').length },
-      { key: 'Entrepreneur', label: 'Entrepreneurs', count: PLACEMENT_POSTERS.filter(p => p.category === 'Entrepreneur').length },
-      { key: 'Gulf', label: 'Gulf / Overseas', count: PLACEMENT_POSTERS.filter(p => p.isGulf).length },
+      { key: 'All', label: 'All', count: placementPosters.length },
+      { key: 'Videography', label: 'Videography', count: placementPosters.filter(p => p.category === 'Videography').length },
+      { key: 'Photography', label: 'Photography', count: placementPosters.filter(p => p.category === 'Photography').length },
+      { key: 'Editing', label: 'Editing', count: placementPosters.filter(p => p.category === 'Editing').length },
+      { key: 'Design', label: 'Design', count: placementPosters.filter(p => p.category === 'Design').length },
+      { key: 'Faculty', label: 'Instructors & Faculty', count: placementPosters.filter(p => p.category === 'Faculty').length },
+      { key: 'Entrepreneur', label: 'Entrepreneurs', count: placementPosters.filter(p => p.category === 'Entrepreneur').length },
+      { key: 'Gulf', label: 'Gulf / Overseas', count: placementPosters.filter(p => p.isGulf).length },
     ];
-  }, []);
+  }, [placementPosters]);
 
   // Filter and Search Logic
   const filteredPosters = useMemo(() => {
-    let result = PLACEMENT_POSTERS;
+    let result = placementPosters;
 
     // Category Filter
     if (activeFilter === 'Gulf') {
@@ -99,7 +102,7 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
     }
 
     return result;
-  }, [activeFilter, searchQuery, limit]);
+  }, [placementPosters, activeFilter, searchQuery, limit]);
 
   const displayedPosters = useMemo(() => {
     if (limit && limit > 0) return filteredPosters.slice(0, limit);
@@ -221,6 +224,7 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
                 src={poster.posterImage}
                 alt={`${poster.name} - ${poster.role} placed at ${poster.company}`}
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
+                style={getImageViewStyle(poster.posterImage, 'center top')}
                 loading="lazy"
                 decoding="async"
               />

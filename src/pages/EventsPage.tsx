@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Sparkles, X, ChevronLeft, ChevronRight, Maximize2, Trophy, Music, Calendar } from 'lucide-react';
-import { EVENTS_DATA, EventItem, PAST_EVENTS_GALLERY, PastEventGalleryItem } from '../data/academyData';
+import { EventItem, PastEventGalleryItem } from '../data/academyData';
+import { useEvents, usePastEventsGallery } from '../hooks/useAcademyData';
 import { RegisterEventModal } from '../components/RegisterEventModal';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { InvestmentSection } from '../components/InvestmentSection';
 import { ModelPhotographyReels } from '../components/ModelPhotographyReels';
 import { useModalScrollLock } from '../utils/modalScrollLock';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface EventsPageProps {
   onOpenEnrol?: (programId?: string) => void;
@@ -17,20 +19,23 @@ export const EventsPage: React.FC<EventsPageProps> = ({
   onOpenEnrol = () => {},
   onOpenBrochure = () => {}
 }) => {
+  const { events } = useEvents();
+  const { gallery: pastEventsGallery } = usePastEventsGallery();
+
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [activeCategory, setActiveCategory] = useState<'All' | 'Workshops' | 'Camps' | 'Ceremonies' | 'Open days'>('All');
-  const [galleryCategory, setGalleryCategory] = useState<'All' | 'Onam Celebration' | 'Sports League' | 'Cultural Fest'>('All');
+  const [galleryCategory, setGalleryCategory] = useState<string>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const featuredEvent = EVENTS_DATA.find(e => e.id === 'ev-sony-alpha') || EVENTS_DATA[0];
-  const brandWorkshops = EVENTS_DATA.filter(e => e.category === 'Workshops');
+  const featuredEvent = events.find(e => e.id === 'ev-sony-alpha') || events[0];
+  const brandWorkshops = events.filter(e => e.category === 'Workshops');
 
-  const filteredUpcoming = EVENTS_DATA.filter(e => {
+  const filteredUpcoming = events.filter(e => {
     if (activeCategory === 'All') return true;
     return e.category === activeCategory;
   });
 
-  const filteredGallery = PAST_EVENTS_GALLERY.filter((item) => {
+  const filteredGallery = pastEventsGallery.filter((item) => {
     if (galleryCategory === 'All') return true;
     return item.category === galleryCategory;
   });
@@ -346,34 +351,56 @@ export const EventsPage: React.FC<EventsPageProps> = ({
               </p>
             </div>
 
-            {/* Category Filter Chips */}
+            {/* Category Filter Chips (built-in + any custom gallery categories) */}
             <div className="flex flex-wrap gap-2 self-start sm:self-auto">
-              {(
-                [
-                  { id: 'All', label: 'All Photos', count: PAST_EVENTS_GALLERY.length },
-                  { id: 'Onam Celebration', label: 'Onam Festival', count: PAST_EVENTS_GALLERY.filter(i => i.category === 'Onam Celebration').length },
-                  { id: 'Sports League', label: 'Turf Football', count: PAST_EVENTS_GALLERY.filter(i => i.category === 'Sports League').length },
-                  { id: 'Cultural Fest', label: 'Cultural Fest', count: PAST_EVENTS_GALLERY.filter(i => i.category === 'Cultural Fest').length }
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    setGalleryCategory(cat.id as any);
-                    setLightboxIndex(null);
-                  }}
-                  className={`chip cursor-pointer flex items-center gap-2 !px-3.5 !py-2 ${
-                    galleryCategory === cat.id ? 'on' : ''
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                    galleryCategory === cat.id ? 'bg-black text-white' : 'bg-white/10 text-neutral-400'
-                  }`}>
-                    {cat.count}
-                  </span>
-                </button>
-              ))}
+              {(() => {
+                const knownLabels: Record<string, string> = {
+                  'Onam Celebration': 'Onam Festival',
+                  'Sports League': 'Turf Football',
+                  'Cultural Fest': 'Cultural Fest',
+                };
+                const baseOrder = ['Onam Celebration', 'Sports League', 'Cultural Fest'];
+                const customCats = Array.from(
+                  new Set(
+                    pastEventsGallery
+                      .map((i) => i.category)
+                      .filter((c) => c && !baseOrder.includes(c))
+                  )
+                );
+                const chips = [
+                  { id: 'All', label: 'All Photos', count: pastEventsGallery.length },
+                  ...baseOrder.map((id) => ({
+                    id,
+                    label: knownLabels[id] || id,
+                    count: pastEventsGallery.filter((i) => i.category === id).length,
+                  })),
+                  ...customCats.map((id) => ({
+                    id,
+                    label: id,
+                    count: pastEventsGallery.filter((i) => i.category === id).length,
+                  })),
+                ];
+
+                return chips.map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => {
+                      setGalleryCategory(cat.id);
+                      setLightboxIndex(null);
+                    }}
+                    className={`chip cursor-pointer flex items-center gap-2 !px-3.5 !py-2 ${
+                      galleryCategory === cat.id ? 'on' : ''
+                    }`}
+                  >
+                    <span>{cat.label}</span>
+                    <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                      galleryCategory === cat.id ? 'bg-black text-white' : 'bg-white/10 text-neutral-400'
+                    }`}>
+                      {cat.count}
+                    </span>
+                  </button>
+                ));
+              })()}
             </div>
           </div>
         </AnimatedContent>
@@ -399,6 +426,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                 src={item.image}
                 alt={item.title}
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                style={getImageViewStyle(item.image)}
                 loading="lazy"
                 decoding="async"
               />

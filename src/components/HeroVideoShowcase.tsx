@@ -27,15 +27,23 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
+  const [isSkipping, setIsSkipping] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
 
   const isPlayingRef = useRef(false);
   const isStartingRef = useRef(false);
+  const isFastSkippingRef = useRef(false);
   const hasCompletedRef = useRef(false);
   const isLoadedRef = useRef(false);
   const scrollIntensityRef = useRef(0);
+  const currentRateRef = useRef(1.0);
+  const skipTargetRateRef = useRef(7.5);
   const touchStartYRef = useRef(0);
   const rafIdRef = useRef<number | null>(null);
+  const skipTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const skipActionRef = useRef<() => void>(() => {});
+  const replayActionRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const handleResize = () => {
@@ -58,17 +66,22 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
   }, []);
 
   useEffect(() => {
+    const getActiveVideo = () => (isMobile ? mobileVideoRef.current : desktopVideoRef.current);
+
     // 1. Reset state on mount or breakpoint change
     (window as any).__heroVideoCompleted = false;
     hasCompletedRef.current = false;
     isPlayingRef.current = false;
     isStartingRef.current = false;
+    isFastSkippingRef.current = false;
     isLoadedRef.current = false;
     scrollIntensityRef.current = 0;
+    currentRateRef.current = 1.0;
     setIsCompleted(false);
     setHasStarted(false);
+    setIsSkipping(false);
 
-    const activeVid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+    const activeVid = getActiveVideo();
     const inactiveVid = isMobile ? desktopVideoRef.current : mobileVideoRef.current;
 
     if (inactiveVid) {
@@ -102,19 +115,31 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     // Broadcast reset event so Navbar and main-content are initially hidden
     window.dispatchEvent(new CustomEvent('lenor-hero-reset'));
 
-    // 2. Finish Hero and Unlock Page for the rest of the site
-    const finishHeroAndUnlock = () => {
-      if (hasCompletedRef.current) return;
-      hasCompletedRef.current = true;
-      isPlayingRef.current = false;
-      isStartingRef.current = false;
-      setIsCompleted(true);
-
-      // Stop RAF ticker immediately to free CPU/GPU cycles
+    const stopTicker = () => {
       if (rafIdRef.current) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
       }
+    };
+
+    const clearSkipTimer = () => {
+      if (skipTimeoutRef.current) {
+        clearTimeout(skipTimeoutRef.current);
+        skipTimeoutRef.current = null;
+      }
+    };
+
+    // 2. Finish Hero and Unlock Page for the rest of the site
+    const finishHeroAndUnlock = (autoScrollDown: boolean) => {
+      if (hasCompletedRef.current) return;
+      hasCompletedRef.current = true;
+      isPlayingRef.current = false;
+      isStartingRef.current = false;
+      isFastSkippingRef.current = false;
+      clearSkipTimer();
+      stopTicker();
+      setIsSkipping(false);
+      setIsCompleted(true);
 
       // Detach non-passive scroll interceptors so rest of site scrolls natively
       window.removeEventListener('wheel', onWheel);
@@ -135,6 +160,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       });
 
       if (overlayRef.current) {
+        gsap.killTweensOf(overlayRef.current);
         overlayRef.current.style.display = 'none';
         overlayRef.current.style.opacity = '0';
         overlayRef.current.style.pointerEvents = 'none';
@@ -144,16 +170,24 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       (window as any).__heroVideoCompleted = true;
       window.dispatchEvent(new CustomEvent('lenor-hero-completed'));
 
-      // Unlock scroll across window, body, and Lenis — REST OF WEBSITE SCROLLS NORMALLY
+      // Unlock scroll across window, body, and Lenis
       (window as any).__scrollLocked = false;
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
 
-      if ((window as any).__lenis) {
-        (window as any).__lenis.start();
-        (window as any).__lenis.scrollTo(window.innerHeight, { duration: 1.2 });
+      if (autoScrollDown) {
+        if ((window as any).__lenis) {
+          (window as any).__lenis.start();
+          (window as any).__lenis.scrollTo(window.innerHeight, { duration: 1.2 });
+        } else {
+          window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        }
       } else {
-        window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        if ((window as any).__lenis) {
+          (window as any).__lenis.start();
+          (window as any).__lenis.scrollTo(0, { immediate: true });
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       }
 
       setTimeout(() => {
@@ -161,10 +195,58 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       }, 300);
     };
 
-    // 3. Start Video Playback on First Scroll (Instantly as black overlay clears, zero delay)
+    // 3. RAF Ticker: smoothly ramps playback speed for both scroll-boost and Skip Intro fast-forward
+    const tick = () => {
+      rafIdRef.current = null;
+      const vid = getActiveVideo();
+      if (!vid || hasCompletedRef.current) return;
+
+      if (isPlayingRef.current) {
+        let targetRate = 1.0;
+
+        if (isFastSkippingRef.current) {
+          // Very fast smooth forward playback through remaining frames
+          targetRate = skipTargetRateRef.current;
+          currentRateRef.current += (targetRate - currentRateRef.current) * 0.35;
+        } else {
+          scrollIntensityRef.current *= 0.92;
+          if (scrollIntensityRef.current < 0.01) scrollIntensityRef.current = 0;
+          targetRate = Math.min(Math.max(1.0, 1.0 + scrollIntensityRef.current * 0.015), 3.5);
+          currentRateRef.current += (targetRate - currentRateRef.current) * 0.22;
+        }
+
+        const safeRate = Math.min(Math.max(1.0, Number(currentRateRef.current.toFixed(2))), 8.0);
+        if (Math.abs(vid.playbackRate - safeRate) > 0.03) {
+          try {
+            vid.playbackRate = safeRate;
+          } catch {
+            // Fallback to lower supported rate on strict browsers
+            vid.playbackRate = Math.min(safeRate, 4.0);
+          }
+        }
+
+        const finishOffset = isFastSkippingRef.current ? 0.18 : 0.45;
+        if (vid.duration && vid.currentTime >= vid.duration - finishOffset) {
+          finishHeroAndUnlock(!isFastSkippingRef.current);
+          return;
+        }
+      }
+
+      if (!hasCompletedRef.current && (isPlayingRef.current || isStartingRef.current || isFastSkippingRef.current)) {
+        rafIdRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    const startTicker = () => {
+      if (!rafIdRef.current && !hasCompletedRef.current) {
+        rafIdRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    // 4. Start Video Playback on First Scroll
     const startPlayback = () => {
       if (isPlayingRef.current || isStartingRef.current || hasCompletedRef.current) return;
-      const vid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+      const vid = getActiveVideo();
       if (!vid) return;
 
       isStartingRef.current = true;
@@ -177,7 +259,8 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         isPlayingRef.current = true;
         isStartingRef.current = false;
         setHasStarted(true);
-        const currentVid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+        startTicker();
+        const currentVid = getActiveVideo();
         if (currentVid) {
           currentVid.play().catch(() => {
             // Fallback for autoplay policy
@@ -185,7 +268,6 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         }
       };
 
-      // Smoothly hide initial text and black overlay so video is front and center
       if (overlayRef.current) {
         gsap.killTweensOf(overlayRef.current);
         const tl = gsap.timeline();
@@ -202,16 +284,15 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
             triggerPlay();
           }
         });
-        // Pre-warm playback right as opacity is clearing so the video is moving the exact instant the black screen clears
         tl.call(triggerPlay, [], 0.16);
       } else {
         triggerPlay();
       }
     };
 
-    // 4. Handle Scroll Delta
+    // 5. Handle Scroll Delta
     const handleScrollInput = (delta: number) => {
-      if (!isLoadedRef.current || hasCompletedRef.current || window.scrollY > 15) return;
+      if (!isLoadedRef.current || hasCompletedRef.current || isFastSkippingRef.current || window.scrollY > 15) return;
 
       if (!isPlayingRef.current && !isStartingRef.current) {
         startPlayback();
@@ -223,7 +304,6 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       }
     };
 
-    // Event Listeners for wheel, touch, and keys
     const onWheel = (e: WheelEvent) => {
       if (hasCompletedRef.current || window.scrollY > 15) return;
       e.preventDefault();
@@ -252,42 +332,134 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       }
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
-    window.addEventListener('keydown', onKeyDown, { passive: false });
+    const attachScrollInterceptors = () => {
+      window.addEventListener('wheel', onWheel, { passive: false });
+      window.addEventListener('touchstart', onTouchStart, { passive: true });
+      window.addEventListener('touchmove', onTouchMove, { passive: false });
+      window.addEventListener('keydown', onKeyDown, { passive: false });
+    };
 
-    // 5. INTLLX RAF TICKER: Update playback speed based on scroll intensity (NO UI speed display)
-    const tick = () => {
-      const vid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
-      if (vid && isPlayingRef.current && !hasCompletedRef.current) {
-        scrollIntensityRef.current *= 0.92;
-        if (scrollIntensityRef.current < 0.01) scrollIntensityRef.current = 0;
+    attachScrollInterceptors();
 
-        const targetRate = 1.0 + (scrollIntensityRef.current * 0.015);
-        const clampedRate = Math.min(Math.max(1.0, targetRate), 3.5);
-        vid.playbackRate = clampedRate;
-
-        if (vid.duration && vid.currentTime >= vid.duration - 0.45) {
-          finishHeroAndUnlock();
-          return;
-        }
+    // 6. Fast-forward Skip Intro: smoothly plays through remaining frames at high speed to the final frame
+    skipActionRef.current = () => {
+      if (hasCompletedRef.current || isFastSkippingRef.current) return;
+      const vid = getActiveVideo();
+      if (!vid) {
+        finishHeroAndUnlock(false);
+        return;
       }
 
-      if (!hasCompletedRef.current) {
-        rafIdRef.current = requestAnimationFrame(tick);
+      isFastSkippingRef.current = true;
+      isStartingRef.current = false;
+      setIsSkipping(true);
+      setHasStarted(true);
+
+      const dur = (vid.duration && !isNaN(vid.duration) && vid.duration > 0) ? vid.duration : 10.0;
+      const remaining = Math.max(0.2, dur - vid.currentTime);
+
+      // Already right near the end: finish immediately without stalling
+      if (remaining <= 0.25) {
+        finishHeroAndUnlock(false);
+        return;
+      }
+
+      // Target ~0.85s-1.25s fast-forward playback within browser-supported rate [5.5x..8.0x]
+      skipTargetRateRef.current = Math.min(8.0, Math.max(5.5, remaining / 0.85));
+      currentRateRef.current = Math.max(currentRateRef.current, 4.0);
+
+      if (overlayRef.current) {
+        gsap.killTweensOf(overlayRef.current);
+        gsap.to(overlayRef.current, {
+          opacity: 0,
+          y: -15,
+          duration: 0.16,
+          ease: 'power2.out',
+          pointerEvents: 'none',
+          onComplete: () => {
+            if (overlayRef.current) {
+              overlayRef.current.style.display = 'none';
+            }
+          }
+        });
+      }
+
+      isPlayingRef.current = true;
+      try {
+        vid.playbackRate = Math.min(skipTargetRateRef.current, 8.0);
+      } catch {
+        vid.playbackRate = 4.0;
+      }
+
+      vid.play().catch(() => {
+        finishHeroAndUnlock(false);
+      });
+      startTicker();
+
+      // Safety watchdog so fast-forward never hangs on slow decoders or buffered stalls
+      clearSkipTimer();
+      skipTimeoutRef.current = setTimeout(() => {
+        if (!hasCompletedRef.current) {
+          finishHeroAndUnlock(false);
+        }
+      }, 2200);
+    };
+
+    // 7. Replay Hero: re-locks page and restores scroll-driven playback & Skip Intro
+    replayActionRef.current = () => {
+      const vid = getActiveVideo();
+      if (!vid) return;
+
+      clearSkipTimer();
+      stopTicker();
+      (window as any).__heroVideoCompleted = false;
+      (window as any).__scrollLocked = true;
+
+      if ((window as any).__lenis) {
+        (window as any).__lenis.stop();
+        (window as any).__lenis.scrollTo(0, { immediate: true });
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      window.dispatchEvent(new CustomEvent('lenor-hero-reset'));
+
+      hasCompletedRef.current = false;
+      isFastSkippingRef.current = false;
+      isStartingRef.current = false;
+      isPlayingRef.current = true;
+      isLoadedRef.current = true;
+      scrollIntensityRef.current = 0;
+      currentRateRef.current = 1.0;
+      setIsSkipping(false);
+      setIsCompleted(false);
+      setHasStarted(true);
+
+      attachScrollInterceptors();
+
+      vid.pause();
+      vid.currentTime = 0;
+      vid.playbackRate = 1.0;
+      vid.play().catch(() => {});
+      startTicker();
+
+      if (overlayRef.current) {
+        gsap.killTweensOf(overlayRef.current);
+        overlayRef.current.style.display = 'none';
+        overlayRef.current.style.opacity = '0';
+        overlayRef.current.style.pointerEvents = 'none';
       }
     };
-    rafIdRef.current = requestAnimationFrame(tick);
 
     // Native ended listener
     const onEnded = () => {
-      finishHeroAndUnlock();
+      finishHeroAndUnlock(!isFastSkippingRef.current);
     };
-    const currentActive = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+    const currentActive = getActiveVideo();
     currentActive?.addEventListener('ended', onEnded);
 
-    // 6. Fast, authentic preparation tracking with zero delay
+    // 8. Fast preparation tracking
     let readyTriggered = false;
     const unlockWhenReady = () => {
       if (readyTriggered) return;
@@ -295,7 +467,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
 
       setLoadProgress(100);
       isLoadedRef.current = true;
-      const vid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+      const vid = getActiveVideo();
       if (vid) {
         try {
           vid.currentTime = 0;
@@ -317,7 +489,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     } else {
       let currentProgress = 0;
       progressTimer = setInterval(() => {
-        const vid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
+        const vid = getActiveVideo();
         if (vid && vid.readyState >= 2) {
           if (progressTimer) clearInterval(progressTimer);
           unlockWhenReady();
@@ -344,7 +516,8 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     return () => {
       if (progressTimer) clearInterval(progressTimer);
       if (safetyTimer) clearTimeout(safetyTimer);
-      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      clearSkipTimer();
+      stopTicker();
       currentActive?.removeEventListener('ended', onEnded);
 
       window.removeEventListener('wheel', onWheel);
@@ -362,109 +535,20 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     };
   }, [isMobile]);
 
-  // Replay hero function: locks screen again, restarts from first frame, hides navbar
   const handleReplay = (e?: React.MouseEvent) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-
-    const vid = isMobile ? mobileVideoRef.current : desktopVideoRef.current;
-    if (!vid) return;
-
-    (window as any).__heroVideoCompleted = false;
-    (window as any).__scrollLocked = true;
-
-    if ((window as any).__lenis) {
-      (window as any).__lenis.stop();
-      (window as any).__lenis.scrollTo(0, { immediate: true });
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-
-    window.dispatchEvent(new CustomEvent('lenor-hero-reset'));
-
-    hasCompletedRef.current = false;
-    isPlayingRef.current = true;
-    isLoadedRef.current = true;
-    scrollIntensityRef.current = 0;
-    setIsCompleted(false);
-    setHasStarted(true);
-
-    vid.pause();
-    vid.currentTime = 0;
-    vid.playbackRate = 1.0;
-    vid.play().catch(() => {});
-
-    if (overlayRef.current) {
-      overlayRef.current.style.display = 'none';
-      overlayRef.current.style.opacity = '0';
-      overlayRef.current.style.pointerEvents = 'none';
-    }
+    replayActionRef.current();
   };
 
-  // Skip video function: proceeds directly to the last frame of the video and unlocks
   const handleSkip = (e?: React.MouseEvent) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-
-    // Directly jump video playback to the clean final logo frame
-    [mobileVideoRef.current, desktopVideoRef.current].forEach((vid) => {
-      if (!vid) return;
-      vid.pause();
-      vid.playbackRate = 1.0;
-      const applyLastFrame = () => {
-        const dur = (vid.duration && !isNaN(vid.duration) && vid.duration > 0) ? vid.duration : 10.0;
-        const lastTime = Math.max(0, dur - 0.15);
-        try {
-          vid.currentTime = lastTime;
-        } catch {
-          // ignore
-        }
-      };
-
-      if (vid.readyState >= 1) {
-        applyLastFrame();
-      } else {
-        vid.addEventListener('loadedmetadata', applyLastFrame, { once: true });
-        vid.addEventListener('canplay', applyLastFrame, { once: true });
-      }
-    });
-
-    if (overlayRef.current) {
-      overlayRef.current.style.display = 'none';
-      overlayRef.current.style.opacity = '0';
-      overlayRef.current.style.pointerEvents = 'none';
-    }
-
-    if (rafIdRef.current) {
-      cancelAnimationFrame(rafIdRef.current);
-    }
-
-    hasCompletedRef.current = true;
-    isPlayingRef.current = false;
-    setIsCompleted(true);
-
-    (window as any).__heroVideoCompleted = true;
-    window.dispatchEvent(new CustomEvent('lenor-hero-completed'));
-
-    // Unlock scrolling across window, body, and Lenis — STAY at top showing the last frame
-    (window as any).__scrollLocked = false;
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-
-    if ((window as any).__lenis) {
-      (window as any).__lenis.start();
-      (window as any).__lenis.scrollTo(0, { immediate: true });
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-
-    setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 300);
+    skipActionRef.current();
   };
 
   return (
@@ -473,27 +557,27 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       ref={containerRef}
       className="relative w-full h-screen bg-black overflow-hidden select-none"
     >
-      {/* Background Cinematic Video Elements (Strict CSS Isolation via Tailwind media queries) */}
-      {/* 1. Mobile Portrait Video (Exclusively rendered on mobile view < 768px, completely hidden on desktop) */}
+      {/* Background Cinematic Video Elements (only active breakpoint downloads/decodes) */}
+      {/* 1. Mobile Portrait Video (< 768px) */}
       <video
         ref={mobileVideoRef}
         poster="/assets/hero/hero-poster-mobile-v2.webp"
-        src="/hero-scroll-mobile.mp4?v=2"
-        preload="auto"
+        src={isMobile ? '/hero-scroll-mobile.mp4?v=2' : undefined}
+        preload={isMobile ? 'auto' : 'none'}
         muted
         playsInline
-        className="block md:hidden w-full h-full object-cover pointer-events-none"
+        className="block md:hidden w-full h-full object-cover pointer-events-none transform-gpu will-change-transform"
       />
 
-      {/* 2. Desktop Landscape Video (Exclusively rendered on desktop view >= 768px, completely hidden on mobile) */}
+      {/* 2. Desktop Landscape Video (>= 768px) */}
       <video
         ref={desktopVideoRef}
         poster="/assets/hero/hero-poster-v2.webp"
-        src="/Hero-scroll.mp4?v=2"
-        preload="auto"
+        src={!isMobile ? '/Hero-scroll.mp4?v=2' : undefined}
+        preload={!isMobile ? 'auto' : 'none'}
         muted
         playsInline
-        className="hidden md:block w-full h-full object-cover pointer-events-none"
+        className="hidden md:block w-full h-full object-cover pointer-events-none transform-gpu will-change-transform"
       />
 
       {/* Brand Logo in Top-Left — Visible while video is active; hands over to main Navbar on completion */}
@@ -513,8 +597,8 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         </div>
       )}
 
-      {/* Skip Intro Button (Top-Right) — Shows last frame and unlocks website immediately */}
-      {isLoaded && !isCompleted && (
+      {/* Skip Intro Button (Top-Right) — Triggers very fast playback to the last frame */}
+      {isLoaded && !isCompleted && !isSkipping && (
         <button
           type="button"
           onClick={handleSkip}
@@ -528,9 +612,8 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
 
       {/* Minimalist Cinema Equipment Loading Screen */}
       <div
-        className={`absolute inset-0 z-40 flex flex-col items-center justify-center bg-black transition-all duration-700 ease-out select-none ${
-          isLoaded ? 'opacity-0 pointer-events-none scale-105' : 'opacity-100 pointer-events-auto scale-100'
-        }`}
+        className={`absolute inset-0 z-40 flex flex-col items-center justify-center bg-black transition-all duration-700 ease-out select-none ${isLoaded ? 'opacity-0 pointer-events-none scale-105' : 'opacity-100 pointer-events-auto scale-100'
+          }`}
       >
         <div className="flex flex-col items-center justify-center text-center px-4 max-w-lg w-full">
           {/* Camera Equipments Row */}
@@ -558,12 +641,11 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         </div>
       </div>
 
-      {/* First Frame MaskedHeading Overlay (Fades out smoothly on first scroll) */}
+      {/* First Frame MaskedHeading Overlay (Fades out smoothly on first scroll or Skip Intro) */}
       <div
         ref={overlayRef}
-        className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-4 sm:px-8 select-none bg-black will-change-[opacity,transform] ${
-          isLoaded && !hasStarted ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
+        className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-4 sm:px-8 select-none bg-black will-change-[opacity,transform] ${isLoaded && !hasStarted ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
       >
         <div className="w-full max-w-5xl mx-auto flex flex-col items-center justify-center text-center">
           <span className="text-[10px] sm:text-xs font-mono tracking-[0.3em] uppercase text-neutral-400 mb-3 block">

@@ -34,13 +34,15 @@
   }
 }
 
-/* Horizontal pill scrollbar hiding for clean swipeable mobile tabs */
+/* Scrollbar hiding while keeping full wheel, trackpad & touch scrolling */
 .no-scrollbar::-webkit-scrollbar {
-  display: none;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 .no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 /* Safe area utilities for devices with notches / dynamic islands */

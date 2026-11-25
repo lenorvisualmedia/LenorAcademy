@@ -9,6 +9,9 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 .reflective-card__body {
@@ -18,26 +21,323 @@
   height: 100%;
   overflow: hidden;
   border-radius: var(--rc-radius);
-  background: linear-gradient(155deg, #242429 0%, #161619 35%, #0e0e10 70%, #070708 100%);
+  background: linear-gradient(155deg, #212126 0%, #141418 38%, #0b0b0e 74%, #060608 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: var(--rc-shadow);
   transform: translate3d(0, var(--rc-lift, 0px), 0) rotateX(var(--rc-rotate-x, 0deg)) rotateY(var(--rc-rotate-y, 0deg));
   opacity: var(--rc-presence, 1);
-  isolation: isolate;
+  backface-visibility: hidden;
+  contain: layout paint style;
+}
+
+.reflective-card--active .reflective-card__body {
   will-change: transform;
 }
 
-.reflective-card__canvas {
+.reflective-card[data-theme='light'] .reflective-card__body {
+  background: linear-gradient(155deg, #f3f3f6 0%, #e4e4e9 40%, #d4d4dc 100%);
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+/* Studio softbox diagonal metallic sheen (compositor transform only when active) */
+.reflective-card__sheen {
   position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    122deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.03) 35%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.17) 50%,
+    rgba(255, 255, 255, 0.08) 56%,
+    transparent 67%
+  );
+  opacity: calc(0.65 * var(--rc-shine, 1));
+  transform: translate3d(var(--rc-shift-x, 0px), var(--rc-shift-y, 0px), 0);
+}
+
+.reflective-card[data-theme='light'] .reflective-card__sheen {
+  background: linear-gradient(
+    122deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.25) 36%,
+    rgba(255, 255, 255, 0.65) 47%,
+    rgba(255, 255, 255, 0.25) 57%,
+    transparent 68%
+  );
+}
+
+/* Interactive pointer-following specular glare: static gradient moved solely via GPU transform + opacity */
+.reflective-card__glare {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 340px;
+  height: 260px;
+  margin-left: -170px;
+  margin-top: -130px;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 44%,
+    transparent 74%
+  );
+  opacity: calc(var(--rc-glare, 0) * var(--rc-glare-strength, 0.65));
+  transform: translate3d(var(--rc-gx, 0px), var(--rc-gy, 0px), 0);
+}
+
+.reflective-card--active .reflective-card__glare,
+.reflective-card--active .reflective-card__sheen,
+.reflective-card--active .reflective-card__foil {
+  will-change: transform, opacity;
+}
+
+.reflective-card[data-theme='light'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.18) 45%,
+    transparent 75%
+  );
+}
+
+/* ==========================================================================
+   Holographic Foil Presets (Lightweight single-pass CSS gradients, 0 paint churn)
+   ========================================================================== */
+.reflective-card__foil {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(calc(var(--rc-shift-x, 0px) * 0.65), calc(var(--rc-shift-y, 0px) * 0.65), 0);
+}
+
+/* 1. GOLD */
+.reflective-card[data-preset='gold'] .reflective-card__body {
+  background: linear-gradient(155deg, #2b2312 0%, #17130b 38%, #0d0b07 74%, #070604 100%);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+.reflective-card[data-preset='gold'] .reflective-card__foil {
+  opacity: 0.9;
+  background: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(251, 191, 36, 0.09) 34%,
+    rgba(253, 224, 71, 0.22) 46%,
+    rgba(245, 158, 11, 0.13) 55%,
+    transparent 69%
+  );
+}
+.reflective-card[data-preset='gold'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(253, 224, 71, 0.3) 0%,
+    rgba(245, 158, 11, 0.1) 45%,
+    transparent 74%
+  );
+}
+.reflective-card[data-preset='gold'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(251, 191, 36, 0.24),
+    inset 0 1px 0 rgba(253, 224, 71, 0.4);
+}
+
+/* 2. BURSTS */
+.reflective-card[data-preset='bursts'] .reflective-card__body {
+  background: linear-gradient(155deg, #13212c 0%, #0d151d 40%, #080c11 75%, #05070a 100%);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+.reflective-card[data-preset='bursts'] .reflective-card__foil {
+  opacity: 0.9;
+  background:
+    radial-gradient(65% 50% at 50% 42%, rgba(56, 189, 248, 0.2) 0%, transparent 68%),
+    linear-gradient(128deg, transparent 25%, rgba(125, 211, 252, 0.18) 46%, transparent 66%),
+    linear-gradient(55deg, transparent 32%, rgba(56, 189, 248, 0.12) 48%, transparent 64%);
+}
+.reflective-card[data-preset='bursts'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(125, 211, 252, 0.3) 0%,
+    rgba(56, 189, 248, 0.1) 45%,
+    transparent 75%
+  );
+}
+.reflective-card[data-preset='bursts'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(186, 230, 253, 0.36);
+}
+
+/* 3. STARS */
+.reflective-card[data-preset='stars'] .reflective-card__body {
+  background: linear-gradient(155deg, #17192d 0%, #0f101e 40%, #080912 75%, #05050a 100%);
+  border-color: rgba(165, 180, 252, 0.28);
+}
+.reflective-card[data-preset='stars'] .reflective-card__foil {
+  opacity: 0.9;
+  background:
+    radial-gradient(50% 40% at 24% 25%, rgba(165, 180, 252, 0.2) 0%, transparent 70%),
+    radial-gradient(55% 45% at 78% 68%, rgba(129, 140, 248, 0.18) 0%, transparent 72%),
+    linear-gradient(124deg, transparent 24%, rgba(224, 231, 255, 0.14) 47%, transparent 68%);
+}
+.reflective-card[data-preset='stars'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(199, 210, 254, 0.3) 0%,
+    rgba(129, 140, 248, 0.1) 45%,
+    transparent 75%
+  );
+}
+.reflective-card[data-preset='stars'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(165, 180, 252, 0.24),
+    inset 0 1px 0 rgba(224, 231, 255, 0.34);
+}
+
+/* 4. SHARDS */
+.reflective-card[data-preset='shards'] .reflective-card__body {
+  background: linear-gradient(155deg, #102520 0%, #0b1815 40%, #070e0c 75%, #040807 100%);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.reflective-card[data-preset='shards'] .reflective-card__foil {
+  opacity: 0.88;
+  background:
+    linear-gradient(112deg, transparent 22%, rgba(52, 211, 153, 0.15) 22.5%, transparent 36%),
+    linear-gradient(242deg, transparent 32%, rgba(167, 243, 208, 0.12) 32.5%, transparent 48%),
+    linear-gradient(148deg, transparent 48%, rgba(45, 212, 191, 0.15) 48.5%, transparent 64%);
+}
+.reflective-card[data-preset='shards'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(110, 231, 183, 0.28) 0%,
+    rgba(16, 185, 129, 0.1) 45%,
+    transparent 75%
+  );
+}
+.reflective-card[data-preset='shards'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(52, 211, 153, 0.22),
+    inset 0 1px 0 rgba(167, 243, 208, 0.36);
+}
+
+/* 5. COSMOS */
+.reflective-card[data-preset='cosmos'] .reflective-card__body {
+  background: linear-gradient(155deg, #21122e 0%, #140b1d 40%, #0b0711 75%, #060409 100%);
+  border-color: rgba(192, 132, 252, 0.3);
+}
+.reflective-card[data-preset='cosmos'] .reflective-card__foil {
+  opacity: 0.9;
+  background:
+    radial-gradient(65% 55% at 25% 28%, rgba(168, 85, 247, 0.22) 0%, transparent 70%),
+    radial-gradient(60% 50% at 78% 72%, rgba(236, 72, 153, 0.18) 0%, transparent 70%);
+}
+.reflective-card[data-preset='cosmos'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(216, 180, 254, 0.3) 0%,
+    rgba(168, 85, 247, 0.12) 45%,
+    transparent 75%
+  );
+}
+.reflective-card[data-preset='cosmos'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(192, 132, 252, 0.24),
+    inset 0 1px 0 rgba(243, 232, 255, 0.34);
+}
+
+/* 6. RAINBOW */
+.reflective-card[data-preset='rainbow'] .reflective-card__body {
+  background: linear-gradient(155deg, #22202b 0%, #15141c 40%, #0c0c10 75%, #070709 100%);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.reflective-card[data-preset='rainbow'] .reflective-card__foil {
+  opacity: 0.85;
+  background: linear-gradient(
+    125deg,
+    transparent 14%,
+    rgba(244, 63, 94, 0.15) 26%,
+    rgba(251, 191, 36, 0.15) 38%,
+    rgba(52, 211, 153, 0.15) 50%,
+    rgba(56, 189, 248, 0.17) 62%,
+    rgba(168, 85, 247, 0.15) 74%,
+    transparent 86%
+  );
+}
+.reflective-card[data-preset='rainbow'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(56, 189, 248, 0.14) 36%,
+    rgba(236, 72, 153, 0.09) 58%,
+    transparent 78%
+  );
+}
+.reflective-card[data-preset='rainbow'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* 7. SWIRL */
+.reflective-card[data-preset='swirl'] .reflective-card__body {
+  background: linear-gradient(155deg, #132428 0%, #0d171a 40%, #080d0f 75%, #050809 100%);
+  border-color: rgba(45, 212, 191, 0.28);
+}
+.reflective-card[data-preset='swirl'] .reflective-card__foil {
+  opacity: 0.88;
+  background:
+    radial-gradient(60% 45% at 32% 35%, rgba(45, 212, 191, 0.18) 0%, transparent 70%),
+    radial-gradient(55% 45% at 70% 65%, rgba(56, 189, 248, 0.16) 0%, transparent 70%),
+    linear-gradient(125deg, transparent 22%, rgba(94, 234, 212, 0.15) 48%, transparent 72%);
+}
+.reflective-card[data-preset='swirl'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(94, 234, 212, 0.28) 0%,
+    rgba(45, 212, 191, 0.1) 45%,
+    transparent 75%
+  );
+}
+.reflective-card[data-preset='swirl'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(45, 212, 191, 0.22),
+    inset 0 1px 0 rgba(153, 246, 228, 0.34);
+}
+
+/* 8. GLITTER */
+.reflective-card[data-preset='glitter'] .reflective-card__body {
+  background: linear-gradient(155deg, #2a1720 0%, #190e13 40%, #0f080b 75%, #080406 100%);
+  border-color: rgba(251, 113, 133, 0.28);
+}
+.reflective-card[data-preset='glitter'] .reflective-card__foil {
+  opacity: 0.9;
+  background:
+    radial-gradient(55% 45% at 28% 28%, rgba(251, 113, 133, 0.2) 0%, transparent 68%),
+    radial-gradient(55% 45% at 75% 70%, rgba(253, 224, 71, 0.14) 0%, transparent 68%),
+    linear-gradient(125deg, transparent 22%, rgba(254, 205, 211, 0.16) 46%, transparent 68%);
+}
+.reflective-card[data-preset='glitter'] .reflective-card__glare {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(253, 164, 175, 0.3) 0%,
+    rgba(244, 63, 94, 0.1) 45%,
+    transparent 75%
+  );
+}
+.reflective-card[data-preset='glitter'] .reflective-card__rim {
+  box-shadow:
+    inset 0 0 0 1px rgba(251, 113, 133, 0.24),
+    inset 0 1px 0 rgba(254, 205, 211, 0.36);
 }
 
 .reflective-card__content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
   display: flex;
   height: 100%;
@@ -159,21 +459,10 @@
 .reflective-card__rim {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   border-radius: inherit;
   box-shadow:
     inset 0 0 0 1px var(--rc-rim),
     inset 0 1px 0 var(--rc-rim-highlight);
   pointer-events: none;
 }
-
-.reflective-card__media {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-

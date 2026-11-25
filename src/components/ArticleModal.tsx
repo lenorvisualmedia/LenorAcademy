@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Clock, Share2 } from 'lucide-react';
 import { BlogPost } from '../data/academyData';
 import { useModalScrollLock } from '../utils/modalScrollLock';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface ArticleModalProps {
   post: BlogPost | null;
@@ -61,6 +62,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({ post, onClose }) => 
             src={post.image}
             alt={post.imageAlt}
             className="w-full h-full object-cover"
+            style={getImageViewStyle(post.image)}
             loading="lazy"
             decoding="async"
           />

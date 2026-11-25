@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Instagram, Globe, Mail, Briefcase } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CheckmarkBadge01Icon, FingerPrintIcon } from '@hugeicons/core-free-icons';
 import { ReflectiveCard } from './ReflectiveCard';
 import { PlacedStudent } from '../data/academyData';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface StudentHoloCardProps {
   student: PlacedStudent;
@@ -11,20 +12,10 @@ interface StudentHoloCardProps {
 }
 
 export const StudentHoloCard: React.FC<StudentHoloCardProps> = ({ student, theme = 'dark' }) => {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth < 640;
-  });
-
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 640);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   return (
     <ReflectiveCard
       theme={theme}
+      preset={student.cardPreset}
       metalness={0.92}
       roughness={0.28}
       blurStrength={6}
@@ -34,9 +25,9 @@ export const StudentHoloCard: React.FC<StudentHoloCardProps> = ({ student, theme
       tiltStrength={15}
       intro={false}
       width="100%"
-      height={isMobile ? 440 : 500}
+      height={500}
       radius={24}
-      className="mx-auto w-full transition-transform duration-300"
+      className="mx-auto w-full !h-[440px] sm:!h-[500px]"
     >
       <div className="flex flex-col h-full justify-between">
         {/* Header: Verified category badge & Placed status */}
@@ -53,12 +44,13 @@ export const StudentHoloCard: React.FC<StudentHoloCardProps> = ({ student, theme
 
         {/* Student Work / Photo Frame */}
         <div className="my-auto py-2 flex items-center justify-center">
-          <div className="relative w-full max-w-[250px] aspect-[16/11] rounded-2xl overflow-hidden border border-white/15 shadow-2xl group bg-neutral-900">
+          <div className="relative w-full max-w-[250px] aspect-[16/11] rounded-2xl overflow-hidden border border-white/15 bg-neutral-900">
             <img
               src={student.cardImage}
               alt={`${student.name} - ${student.role}`}
-              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
+              className="w-full h-full object-cover object-center"
+              style={getImageViewStyle(student.cardImage)}
+              loading="eager"
               decoding="async"
               width="250"
               height="172"

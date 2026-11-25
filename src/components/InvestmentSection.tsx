@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Sparkles, CheckCircle2, ShieldCheck, Award, CreditCard, Laptop } from 'lucide-react';
-import { PROGRAMMES, Program, ACADEMY_INFO } from '../data/academyData';
+import { Program, ACADEMY_INFO } from '../data/academyData';
+import { usePrograms } from '../hooks/useAcademyData';
 import { AnimatedContent } from './AnimatedContent';
 import { PillButton } from './PillButton';
 
@@ -15,18 +16,19 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
   onOpenBrochure,
   className = ''
 }) => {
+  const { programs } = usePrograms();
   // Track selected course: default to the flagship 'media-master' course
   const [selectedId, setSelectedId] = useState<string>('media-master');
   const [filterCategory, setFilterCategory] = useState<string>('All');
 
   const filterTabs = [
-    { label: 'All Programmes (8)', value: 'All' },
+    { label: `All Programmes (${programs.length})`, value: 'All' },
     { label: 'Flagship & Long-Term', value: 'Flagship' },
     { label: '3-Month Diplomas', value: 'Diploma' },
     { label: 'Fast-Track & Crash', value: 'Short' }
   ];
 
-  const filteredPrograms = PROGRAMMES.filter((prog) => {
+  const filteredPrograms = programs.filter((prog) => {
     if (filterCategory === 'All') return true;
     if (filterCategory === 'Flagship') return prog.track === 'flagship';
     if (filterCategory === 'Diploma') return prog.track === 'diploma';

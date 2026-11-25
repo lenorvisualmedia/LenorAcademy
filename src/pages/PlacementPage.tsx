@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Briefcase, ShieldCheck, Globe, Award, TrendingUp, CheckCircle2, Laptop, Maximize2 } from 'lucide-react';
-import { PLACED_STUDENTS, HIRING_PARTNERS, ACADEMY_INFO } from '../data/academyData';
+import { HIRING_PARTNERS, ACADEMY_INFO } from '../data/academyData';
+import { usePlacedStudents } from '../hooks/useAcademyData';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { StudentHoloCard } from '../components/StudentHoloCard';
 import { PillButton } from '../components/PillButton';
@@ -34,12 +35,13 @@ interface PlacementPageProps {
 }
 
 export const PlacementPage: React.FC<PlacementPageProps> = ({ onOpenEnrol, onOpenBrochure }) => {
+  const { students: placedStudents } = usePlacedStudents();
   const [activeFilter, setActiveFilter] = useState<'All' | 'Photography' | 'Videography' | 'Editing' | 'Design'>('All');
   const [selectedCert, setSelectedCert] = useState<CertificateData | null>(null);
 
   const filteredStudents = activeFilter === 'All'
-    ? PLACED_STUDENTS
-    : PLACED_STUDENTS.filter(s => s.category === activeFilter);
+    ? placedStudents
+    : placedStudents.filter(s => s.category === activeFilter);
 
   return (
     <div className="space-y-12">

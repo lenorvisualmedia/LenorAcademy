@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, CheckCircle2, Sparkles, Phone, Mail, User, MapPin, Building, Home, CreditCard } from 'lucide-react';
-import { PROGRAMMES, ACADEMY_INFO } from '../data/academyData';
+import { ACADEMY_INFO } from '../data/academyData';
+import { usePrograms } from '../hooks/useAcademyData';
 import { useModalScrollLock } from '../utils/modalScrollLock';
 
 interface EnrolModalProps {
@@ -11,6 +12,7 @@ interface EnrolModalProps {
 }
 
 export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, defaultProgramId }) => {
+  const { programs } = usePrograms();
   const [selectedProgram, setSelectedProgram] = useState(defaultProgramId || 'media-master');
   const [campus, setCampus] = useState<'makkaraparamba' | 'ernakulam'>('makkaraparamba');
   const [name, setName] = useState('');
@@ -36,14 +38,14 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
   // Sync selectedProgram whenever defaultProgramId prop changes or modal opens
   useEffect(() => {
     if (defaultProgramId) {
-      const direct = PROGRAMMES.find(p => p.id.toLowerCase() === defaultProgramId.toLowerCase());
+      const direct = programs.find(p => p.id.toLowerCase() === defaultProgramId.toLowerCase());
       if (direct) {
         setSelectedProgram(direct.id);
         return;
       }
       const idClean = defaultProgramId.toLowerCase();
-      const match = PROGRAMMES.find(p => 
-        p.id.toLowerCase().includes(idClean) || 
+      const match = programs.find(p =>
+        p.id.toLowerCase().includes(idClean) ||
         idClean.includes(p.id.toLowerCase()) ||
         p.name.toLowerCase().includes(idClean)
       );
@@ -51,7 +53,7 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
         setSelectedProgram(match.id);
       }
     }
-  }, [defaultProgramId, isOpen]);
+  }, [defaultProgramId, isOpen, programs]);
 
   // Lock background scroll and pause Lenis while modal is open
   useModalScrollLock(isOpen, handleClose);
@@ -63,17 +65,17 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
     setSubmitted(true);
   };
 
-  const currentProg = PROGRAMMES.find(p => p.id === selectedProgram) || PROGRAMMES[0];
+  const currentProg = programs.find(p => p.id === selectedProgram) || programs[0];
 
   const modalContent = (
-    <div 
+    <div
       data-lenor-modal="true"
       className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
       onClick={handleClose}
       onWheel={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
     >
-      <div 
+      <div
         className="relative w-full max-w-lg !bg-white !text-black border border-neutral-200 rounded-[24px] p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto overscroll-contain minimal-scrollbar"
         onClick={(e) => e.stopPropagation()}
         onWheel={(e) => e.stopPropagation()}
@@ -170,11 +172,10 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
                   <button
                     type="button"
                     onClick={() => setCampus('makkaraparamba')}
-                    className={`py-2 px-3 rounded-xl text-left border text-xs transition-all flex items-center gap-2 ${
-                      campus === 'makkaraparamba'
+                    className={`py-2 px-3 rounded-xl text-left border text-xs transition-all flex items-center gap-2 ${campus === 'makkaraparamba'
                         ? 'border-black bg-black text-white shadow-sm'
                         : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-black'
-                    }`}
+                      }`}
                   >
                     <Building className="w-3.5 h-3.5 shrink-0" />
                     <div className="truncate">
@@ -186,11 +187,10 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
                   <button
                     type="button"
                     onClick={() => setCampus('ernakulam')}
-                    className={`py-2 px-3 rounded-xl text-left border text-xs transition-all flex items-center gap-2 ${
-                      campus === 'ernakulam'
+                    className={`py-2 px-3 rounded-xl text-left border text-xs transition-all flex items-center gap-2 ${campus === 'ernakulam'
                         ? 'border-black bg-black text-white shadow-sm'
                         : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-black'
-                    }`}
+                      }`}
                   >
                     <MapPin className="w-3.5 h-3.5 shrink-0" />
                     <div className="truncate">

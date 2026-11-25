@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Clock, ArrowUpRight, Search, Sparkles } from 'lucide-react';
-import { BLOG_POSTS, BlogPost } from '../data/academyData';
+import { BlogPost } from '../data/academyData';
+import { useBlogPosts } from '../hooks/useAcademyData';
 import { ArticleModal } from '../components/ArticleModal';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { InvestmentSection } from '../components/InvestmentSection';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface BlogPageProps {
   onOpenEnrol?: (programId?: string) => void;
@@ -14,13 +16,14 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   onOpenEnrol = () => {},
   onOpenBrochure = () => {}
 }) => {
+  const { posts: blogPosts } = useBlogPosts();
   const [selectedArticle, setSelectedArticle] = useState<BlogPost | null>(null);
   const [activeCategory, setActiveCategory] = useState<'All' | 'Photography' | 'Videography' | 'Editing' | 'Design' | 'Careers'>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const featured = BLOG_POSTS.find(p => p.featured) || BLOG_POSTS[0];
+  const featured = blogPosts.find(p => p.featured) || blogPosts[0];
 
-  const filteredPosts = BLOG_POSTS.filter(post => {
+  const filteredPosts = blogPosts.filter(post => {
     const matchesCategory = activeCategory === 'All' || post.category === activeCategory;
     const matchesSearch = searchQuery === '' || 
       post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -104,6 +107,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                 src={featured.image}
                 alt={featured.imageAlt}
                 className="cover gs hover:scale-105"
+                style={getImageViewStyle(featured.image)}
                 loading="lazy"
                 decoding="async"
               />
@@ -167,6 +171,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                     src={post.image}
                     alt={post.imageAlt}
                     className="cover gs group-hover:scale-105"
+                    style={getImageViewStyle(post.image)}
                     loading="lazy"
                     decoding="async"
                   />

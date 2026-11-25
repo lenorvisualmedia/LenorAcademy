@@ -18,7 +18,8 @@ import { AnimatedContent } from './AnimatedContent';
 import { PillButton } from './PillButton';
 import { AccreditationBanner } from './AccreditationBanner';
 import { useModalScrollLock } from '../utils/modalScrollLock';
-import { FACULTY_MENTORS } from '../data/academyData';
+import { getImageViewStyle } from '../utils/imageView';
+import { useMentors } from '../hooks/useAcademyData';
 
 interface AboutUsSectionProps {
   onOpenEnrol?: (programId?: string) => void;
@@ -36,6 +37,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
   onOpenEnrol, 
   onOpenBrochure 
 }) => {
+  const { mentors: facultyMentors } = useMentors();
   const [selectedImage, setSelectedImage] = useState<ImageLightboxData | null>(null);
 
   // Lock background scroll and pause Lenis when inspecting an image/certificate
@@ -433,7 +435,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
-            {FACULTY_MENTORS.map((mentor) => (
+            {facultyMentors.map((mentor) => (
               <article 
                 key={mentor.id}
                 className="rounded-[24px] bg-white text-black p-5 sm:p-10 shadow-2xl border border-neutral-100 flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300 space-y-6"
@@ -454,7 +456,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                         src={mentor.image} 
                         alt={mentor.name}
                         className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                        style={{ objectPosition: mentor.imagePosition || 'top center' }}
+                        style={getImageViewStyle(mentor.image, mentor.imagePosition || 'top center')}
                         loading="lazy"
                       />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center p-2">

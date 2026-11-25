@@ -1,17 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * Custom hook to lock both standard browser scrolling and Lenis smooth scrolling
  * when a modal, lightbox, or dialog is open.
  */
 export function useModalScrollLock(isOpen: boolean, onClose?: () => void) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return;
 
     // 1. Lock document and body scroll
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
-    
+
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
@@ -23,8 +26,8 @@ export function useModalScrollLock(isOpen: boolean, onClose?: () => void) {
 
     // 3. Handle Escape key
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose) {
-        onClose();
+      if (e.key === 'Escape' && onCloseRef.current) {
+        onCloseRef.current();
       }
     };
 
@@ -44,6 +47,5 @@ export function useModalScrollLock(isOpen: boolean, onClose?: () => void) {
         }
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 }
-

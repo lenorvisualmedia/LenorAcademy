@@ -3,6 +3,8 @@ import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { PillButton } from '../components/PillButton';
 import { InvestmentSection } from '../components/InvestmentSection';
+import { useCampaigns } from '../hooks/useAcademyData';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface CampaignsPageProps {
   onOpenEnrol: (programId?: string) => void;
@@ -10,6 +12,9 @@ interface CampaignsPageProps {
 }
 
 export const CampaignsPage: React.FC<CampaignsPageProps> = ({ onOpenEnrol, onOpenBrochure }) => {
+  const { campaigns } = useCampaigns();
+  const upcomingCampaigns = campaigns.filter(c => c.status === 'Upcoming');
+  const pastCampaigns = campaigns.filter(c => c.status === 'Past');
   return (
     <div className="space-y-12">
       {/* HEADER HERO */}
@@ -128,86 +133,33 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({ onOpenEnrol, onOpe
           threshold={0.1}
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
-          {/* Campaign 1: Learn what you love */}
-          <article className="card p-8 !bg-white !text-black border border-neutral-200 flex flex-col justify-between hover:border-black/30 transition-all shadow-md">
-            <div>
-              <span className="inline-block px-3 py-1 rounded-full bg-neutral-100 text-black text-[10px] font-black uppercase tracking-widest mb-6 border border-neutral-300">
-                Upcoming
-              </span>
-              <h3 className="h1 text-3xl text-black leading-tight">
-                Learn what you love
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-700 font-light mt-4 leading-relaxed">
-                Free 1-day media orientation for school & college leavers who want to know how cameras, lights, and editing suites translate into high-paying creative careers.
-              </p>
-            </div>
+          {upcomingCampaigns.map((camp) => (
+            <article key={camp.id} className="card p-8 !bg-white !text-black border border-neutral-200 flex flex-col justify-between hover:border-black/30 transition-all shadow-md">
+              <div>
+                <span className="inline-block px-3 py-1 rounded-full bg-neutral-100 text-black text-[10px] font-black uppercase tracking-widest mb-6 border border-neutral-300">
+                  {camp.badge || 'Upcoming'}
+                </span>
+                <h3 className="h1 text-3xl text-black leading-tight">
+                  {camp.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-700 font-light mt-4 leading-relaxed">
+                  {camp.description}
+                </p>
+              </div>
 
-            <div className="pt-8 border-t border-neutral-200 flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-neutral-600">
-                12 Nov 2026
-              </span>
-              <button
-                onClick={() => onOpenEnrol('media-master')}
-                className="btn btn-dark !h-9 !px-4 text-xs font-bold !bg-black !text-white hover:!bg-neutral-800 shadow-sm"
-              >
-                <span className="!text-white">Learn More</span>
-              </button>
-            </div>
-          </article>
-
-          {/* Campaign 2: Personality Building Camp */}
-          <article className="card p-8 !bg-white !text-black border border-neutral-200 flex flex-col justify-between hover:border-black/30 transition-all shadow-md">
-            <div>
-              <span className="inline-block px-3 py-1 rounded-full bg-neutral-100 text-black text-[10px] font-black uppercase tracking-widest mb-6 border border-neutral-300">
-                Upcoming
-              </span>
-              <h3 className="h1 text-3xl text-black leading-tight">
-                Personality building camp
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-700 font-light mt-4 leading-relaxed">
-                Transform from a shy technician into an articulate, confident creative director who commands the room, pitches high-ticket clients, and directs large crews.
-              </p>
-            </div>
-
-            <div className="pt-8 border-t border-neutral-200 flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-neutral-600">
-                28 Nov 2026
-              </span>
-              <button
-                onClick={() => onOpenEnrol('media-master')}
-                className="btn btn-dark !h-9 !px-4 text-xs font-bold !bg-black !text-white hover:!bg-neutral-800 shadow-sm"
-              >
-                <span className="!text-white">Learn More</span>
-              </button>
-            </div>
-          </article>
-
-          {/* Campaign 3: Open studio day */}
-          <article className="card p-8 !bg-white !text-black border border-neutral-200 flex flex-col justify-between hover:border-black/30 transition-all shadow-md">
-            <div>
-              <span className="inline-block px-3 py-1 rounded-full bg-neutral-100 text-black text-[10px] font-black uppercase tracking-widest mb-6 border border-neutral-300">
-                Upcoming
-              </span>
-              <h3 className="h1 text-3xl text-black leading-tight">
-                Open studio day
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-700 font-light mt-4 leading-relaxed">
-                Step onto our Makkaraparamba studio floor, try out mirrorless cinema rigs, balance a gimbal, and sit down for an informal portfolio evaluation with faculty.
-              </p>
-            </div>
-
-            <div className="pt-8 border-t border-neutral-200 flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-neutral-600">
-                20 Dec 2026
-              </span>
-              <button
-                onClick={() => onOpenEnrol('media-master')}
-                className="btn btn-dark !h-9 !px-4 text-xs font-bold !bg-black !text-white hover:!bg-neutral-800 shadow-sm"
-              >
-                <span className="!text-white">Learn More</span>
-              </button>
-            </div>
-          </article>
+              <div className="pt-8 border-t border-neutral-200 flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-neutral-600">
+                  {camp.date}
+                </span>
+                <button
+                  onClick={() => onOpenEnrol('media-master')}
+                  className="btn btn-dark !h-9 !px-4 text-xs font-bold !bg-black !text-white hover:!bg-neutral-800 shadow-sm cursor-pointer"
+                >
+                  <span className="!text-white">{camp.buttonText || 'Learn More'}</span>
+                </button>
+              </div>
+            </article>
+          ))}
         </AnimatedContent>
       </section>
 
@@ -227,46 +179,21 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({ onOpenEnrol, onOpe
           threshold={0.1}
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
-          <div className="card h-[380px] group">
-            <img
-              src="/assets/campaigns/studio-lighting-blitz.webp"
-              alt="Studio Lighting Blitz shoot with camera operator and model"
-              className="cover gs group-hover:scale-105 transition-transform duration-500"
-              style={{ objectPosition: 'center 50%' }}
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-widest text-white border border-white/20">
-              Studio Lighting Blitz · 2025
+          {pastCampaigns.map((past) => (
+            <div key={past.id} className="card h-[380px] group">
+              <img
+                src={past.image || '/assets/campaigns/studio-lighting-blitz.webp'}
+                alt={past.title}
+                className="cover gs group-hover:scale-105 transition-transform duration-500"
+                style={getImageViewStyle(past.image, 'center 50%')}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-widest text-white border border-white/20">
+                {past.badge || `${past.title} · ${past.date}`}
+              </div>
             </div>
-          </div>
-
-          <div className="card h-[380px] group">
-            <img
-              src="/assets/success/rinsha.webp"
-              alt="Camera operator with gimbal"
-              className="cover gs group-hover:scale-105 transition-transform duration-500"
-              style={{ objectPosition: 'center 25%' }}
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-widest text-white border border-white/20">
-              Cinematography Sprint · 2024
-            </div>
-          </div>
-
-          <div className="card h-[380px] group">
-            <img
-              src="/assets/campaigns/billboard-kattadippaadam.webp"
-              alt="Gimbal shoot"
-              className="cover gs group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md text-[11px] font-extrabold uppercase tracking-widest text-white border border-white/20">
-              Gimbal & Drone Boot Camp · 2024
-            </div>
-          </div>
+          ))}
         </AnimatedContent>
       </section>
 

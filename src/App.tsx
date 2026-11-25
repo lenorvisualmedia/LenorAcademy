@@ -1,5 +1,5 @@
 import React, { useState, Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -17,6 +17,7 @@ const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.B
 const CampaignsPage = lazy(() => import('./pages/CampaignsPage').then(m => ({ default: m.CampaignsPage })));
 const SuccessStoriesPage = lazy(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
 const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
 
 // Lazy-load heavy modals so their JS is only fetched when opened
 const EnrolModal = lazy(() => import('./components/EnrolModal').then(m => ({ default: m.EnrolModal })));
@@ -30,6 +31,16 @@ const RouteFallback: React.FC = () => (
 );
 
 export function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
+}
+
+function AppShell() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
   const [enrolOpen, setEnrolOpen] = useState(false);
   const [enrolProgramId, setEnrolProgramId] = useState<string | undefined>(undefined);
   const [brochureOpen, setBrochureOpen] = useState(false);
@@ -44,42 +55,41 @@ export function App() {
   };
 
   return (
-    <BrowserRouter>
-      <SmoothScroll>
-        <CameraFlashTransition />
-        <ScrollToTop />
+    <SmoothScroll>
+      <CameraFlashTransition />
+      <ScrollToTop />
 
-        {/* Global Modals - loaded on demand */}
-        {enrolOpen && (
-          <Suspense fallback={null}>
-            <EnrolModal
-              isOpen={enrolOpen}
-              onClose={() => setEnrolOpen(false)}
-              defaultProgramId={enrolProgramId}
-            />
-          </Suspense>
-        )}
-        {brochureOpen && (
-          <Suspense fallback={null}>
-            <BrochureModal
-              isOpen={brochureOpen}
-              onClose={() => setBrochureOpen(false)}
-            />
-          </Suspense>
-        )}
-
-        <div className="min-h-screen bg-black text-white flex flex-col font-sans selection:bg-white selection:text-black">
-          {/* Navigation Bar */}
-          <Navbar
-            onOpenEnrol={() => handleOpenEnrol('media-master')}
-            onOpenBrochure={handleOpenBrochure}
+      {/* Global Modals - loaded on demand */}
+      {enrolOpen && (
+        <Suspense fallback={null}>
+          <EnrolModal
+            isOpen={enrolOpen}
+            onClose={() => setEnrolOpen(false)}
+            defaultProgramId={enrolProgramId}
           />
+        </Suspense>
+      )}
+      {brochureOpen && (
+        <Suspense fallback={null}>
+          <BrochureModal
+            isOpen={brochureOpen}
+            onClose={() => setBrochureOpen(false)}
+          />
+        </Suspense>
+      )}
 
-          {/* Page Content Container */}
-          <main className="flex-1 w-full flex flex-col">
-            <PageTransition>
-              <Suspense fallback={<RouteFallback />}>
-                <Routes>
+      <div className="min-h-[100dvh] bg-black text-white flex flex-col font-sans selection:bg-white selection:text-black">
+        {/* Navigation Bar */}
+        <Navbar
+          onOpenEnrol={() => handleOpenEnrol('media-master')}
+          onOpenBrochure={handleOpenBrochure}
+        />
+
+        {/* Page Content Container */}
+        <main className="flex-1 w-full flex flex-col">
+          <PageTransition>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
                   <Route
                     path="/"
                     element={
@@ -177,6 +187,10 @@ export function App() {
                       </div>
                     }
                   />
+                  <Route
+                    path="/admin"
+                    element={<AdminPage />}
+                  />
                   {/* Fallback route */}
                   <Route
                     path="*"
@@ -187,19 +201,20 @@ export function App() {
                       />
                     }
                   />
-                </Routes>
-              </Suspense>
-            </PageTransition>
-          </main>
+              </Routes>
+            </Suspense>
+          </PageTransition>
+        </main>
 
-          {/* Global Footer */}
+        {/* Global Footer (hidden on Admin portal) */}
+        {!isAdminRoute && (
           <Footer
             onOpenBrochure={handleOpenBrochure}
             onOpenEnrol={() => handleOpenEnrol('media-master')}
           />
-        </div>
-      </SmoothScroll>
-    </BrowserRouter>
+        )}
+      </div>
+    </SmoothScroll>
   );
 }
 

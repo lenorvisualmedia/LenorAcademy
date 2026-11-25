@@ -9,7 +9,8 @@ import { EditorialStorySequence } from '../components/EditorialStorySequence';
 import { PillButton } from '../components/PillButton';
 import { InvestmentSection } from '../components/InvestmentSection';
 import { FAQSection } from '../components/FAQSection';
-import { PROGRAMMES, PLACED_STUDENTS } from '../data/academyData';
+import { PROGRAMMES } from '../data/academyData';
+import { usePlacedStudents } from '../hooks/useAcademyData';
 import { PlacementGallery } from '../components/PlacementGallery';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AccreditationBanner } from '../components/AccreditationBanner';
@@ -20,6 +21,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenEnrol, onOpenBrochure }) => {
+  const { students: placedStudents } = usePlacedStudents();
   const journeyRef = useRef<HTMLDivElement>(null);
   const [isHeroCompleted, setIsHeroCompleted] = useState(false);
 
@@ -135,7 +137,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenEnrol, onOpenBrochure 
 
             {/* Student placement cards preview with HoloCard */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-              {PLACED_STUDENTS.slice(0, 3).map((st) => (
+              {placedStudents.slice(0, 3).map((st) => (
                 <StudentHoloCard key={st.id} student={st} />
               ))}
             </div>

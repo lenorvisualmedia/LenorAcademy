@@ -2,11 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Instagram, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { SUCCESS_STORIES, SuccessStory } from '../data/academyData';
+import { SuccessStory } from '../data/academyData';
+import { useSuccessStories } from '../hooks/useAcademyData';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { PillButton } from '../components/PillButton';
 import { InvestmentSection } from '../components/InvestmentSection';
 import { useModalScrollLock } from '../utils/modalScrollLock';
+import { getImageViewStyle } from '../utils/imageView';
 
 interface SuccessStoriesPageProps {
   onOpenEnrol: () => void;
@@ -14,35 +16,42 @@ interface SuccessStoriesPageProps {
 }
 
 export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEnrol, onOpenBrochure }) => {
+  const { stories } = useSuccessStories();
   const [activeStory, setActiveStory] = useState<SuccessStory | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const featuredStory = SUCCESS_STORIES[featuredIndex] || SUCCESS_STORIES[0];
+  const safeIndex = Math.min(featuredIndex, Math.max(0, stories.length - 1));
+  const featuredStory = stories[safeIndex] || stories[0];
 
   const handleNext = useCallback(() => {
-    setFeaturedIndex((prev) => (prev + 1) % SUCCESS_STORIES.length);
-  }, []);
+    if (!stories.length) return;
+    setFeaturedIndex((prev) => (prev + 1) % stories.length);
+  }, [stories.length]);
 
   const handlePrev = useCallback(() => {
-    setFeaturedIndex((prev) => (prev - 1 + SUCCESS_STORIES.length) % SUCCESS_STORIES.length);
-  }, []);
+    if (!stories.length) return;
+    setFeaturedIndex((prev) => (prev - 1 + stories.length) % stories.length);
+  }, [stories.length]);
 
   // Auto-advance loop every 5.5 seconds, pause if hovered or modal open
   useEffect(() => {
-    if (isPaused || activeStory !== null) return;
+    if (isPaused || activeStory !== null || !stories.length) return;
     const interval = setInterval(() => {
       handleNext();
     }, 5500);
     return () => clearInterval(interval);
-  }, [isPaused, activeStory, handleNext]);
+  }, [isPaused, activeStory, handleNext, stories.length]);
 
   // Preload next image in loop for seamless transitions
   useEffect(() => {
-    const nextIdx = (featuredIndex + 1) % SUCCESS_STORIES.length;
-    const nextImg = new Image();
-    nextImg.src = SUCCESS_STORIES[nextIdx].image;
-  }, [featuredIndex]);
+    if (!stories.length) return;
+    const nextIdx = (featuredIndex + 1) % stories.length;
+    if (stories[nextIdx]?.image) {
+      const nextImg = new Image();
+      nextImg.src = stories[nextIdx].image;
+    }
+  }, [featuredIndex, stories]);
 
   useModalScrollLock(!!activeStory, () => setActiveStory(null));
 
@@ -92,7 +101,7 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
                     src={featuredStory.image}
                     alt={featuredStory.imageAlt}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    style={{ objectPosition: featuredStory.imagePosition || 'center 60%' }}
+                    style={getImageViewStyle(featuredStory.image, featuredStory.imagePosition || 'center 60%')}
                     loading="eager"
                     decoding="async"
                   />
@@ -116,7 +125,7 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-mono font-bold text-neutral-400 mr-1.5">
-                    {String(featuredIndex + 1).padStart(2, '0')} / {String(SUCCESS_STORIES.length).padStart(2, '0')}
+                    {String(safeIndex + 1).padStart(2, '0')} / {String(stories.length).padStart(2, '0')}
                   </span>
                   <button
                     type="button"
@@ -191,14 +200,14 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
 
                 {/* Progress indicator pills */}
                 <div className="flex items-center gap-1.5 w-full flex-wrap pt-0.5">
-                  {SUCCESS_STORIES.map((story, i) => (
+                  {stories.map((story, i) => (
                     <button
                       key={story.id}
                       type="button"
                       onClick={() => setFeaturedIndex(i)}
                       aria-label={`Show ${story.studentName}'s story`}
                       className={`h-1.5 rounded-full transition-all duration-300 ${
-                        i === featuredIndex
+                        i === safeIndex
                           ? 'w-7 sm:w-8 bg-amber-400'
                           : 'w-2 bg-white/20 hover:bg-white/40'
                       }`}
@@ -213,7 +222,7 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
 
       {/* INDIVIDUAL GRADUATE JOURNEYS (Alternating with AnimatedContent) */}
       <div className="space-y-12 px-2 sm:px-6">
-        {SUCCESS_STORIES.map((story, idx) => {
+        {stories.map((story, idx) => {
           const isEven = idx % 2 === 0;
           return (
             <AnimatedContent
@@ -230,7 +239,7 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
                     src={story.image}
                     alt={story.imageAlt}
                     className="cover gs hover:scale-105 transition-transform duration-500"
-                    style={{ objectPosition: story.imagePosition || 'center 20%' }}
+                    style={getImageViewStyle(story.image, story.imagePosition || 'center 20%')}
                     loading="lazy"
                     decoding="async"
                   />
@@ -388,7 +397,7 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
                 src={activeStory.image}
                 alt={activeStory.imageAlt}
                 className="cover gs"
-                style={{ objectPosition: activeStory.imagePosition || 'center 20%' }}
+                style={getImageViewStyle(activeStory.image, activeStory.imagePosition || 'center 20%')}
                 loading="lazy"
                 decoding="async"
               />

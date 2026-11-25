@@ -80,7 +80,7 @@ export interface EventItem {
 export interface PastEventGalleryItem {
   id: string;
   title: string;
-  category: 'Onam Celebration' | 'Sports League' | 'Cultural Fest';
+  category: string;
   categoryLabel: string;
   image: string;
   caption: string;
@@ -2467,4 +2467,83 @@ export const FAQS: FAQItem[] = [
     question: "How does seat booking work, and why are seats limited?",
     answer: "We strictly cap batch sizes to approximately 28–30 students. This ensures optimal equipment access: roughly 1 camera for every 3–4 students during shoots, and 1 dedicated high-end PC per student during editing sessions. Because equipment ratios are strictly maintained, seats fill up quickly. Advance seat booking guarantees your slot in the upcoming batch."
   }
+];
+
+
+// --------------------------------------------------------------------
+// OUTREACH & SPECIAL CAMPAIGNS
+// --------------------------------------------------------------------
+export interface CampaignItem {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  badge?: string;
+  status: 'Upcoming' | 'Past';
+  buttonText?: string;
+  image?: string;
+  sortOrder?: number;
+}
+
+export const CAMPAIGNS_DATA: CampaignItem[] = [
+  {
+    id: "camp-01",
+    title: "Learn what you love",
+    description: "Free 1-day media orientation for school & college leavers who want to know how cameras, lights, and editing suites translate into high-paying creative careers.",
+    date: "12 Nov 2026",
+    badge: "Upcoming",
+    status: "Upcoming",
+    buttonText: "Learn More",
+    sortOrder: 1,
+  },
+  {
+    id: "camp-02",
+    title: "Personality building camp",
+    description: "Transform from a shy technician into an articulate, confident creative director who commands the room, pitches high-ticket clients, and directs large crews.",
+    date: "28 Nov 2026",
+    badge: "Upcoming",
+    status: "Upcoming",
+    buttonText: "Learn More",
+    sortOrder: 2,
+  },
+  {
+    id: "camp-03",
+    title: "Open studio day",
+    description: "Step onto our Makkaraparamba studio floor, try out mirrorless cinema rigs, balance a gimbal, and sit down for an informal portfolio evaluation with faculty.",
+    date: "20 Dec 2026",
+    badge: "Upcoming",
+    status: "Upcoming",
+    buttonText: "Learn More",
+    sortOrder: 3,
+  },
+  {
+    id: "past-camp-01",
+    title: "Studio Lighting Blitz",
+    description: "Special intensive studio lighting shoot with camera operators and models.",
+    date: "2025",
+    badge: "Studio Lighting Blitz · 2025",
+    status: "Past",
+    image: "/assets/campaigns/studio-lighting-blitz.webp",
+    sortOrder: 4,
+  },
+  {
+    id: "past-camp-02",
+    title: "Cinematography Sprint",
+    description: "Outdoor camera operator and gimbal dynamic tracking sprint.",
+    date: "2024",
+    badge: "Cinematography Sprint · 2024",
+    status: "Past",
+    image: "/assets/success/rinsha.webp",
+    sortOrder: 5,
+  },
+  {
+    id: "past-camp-03",
+    title: "Gimbal & Drone Boot Camp",
+    description: "Hands-on gimbal balancing and drone piloting camp on location.",
+    date: "2024",
+    badge: "Gimbal & Drone Boot Camp · 2024",
+    status: "Past",
+    image: "/assets/campaigns/billboard-kattadippaadam.webp",
+    sortOrder: 6,
+  },
 ];

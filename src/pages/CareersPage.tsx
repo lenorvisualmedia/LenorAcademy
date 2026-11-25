@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Mail, Send, X } from 'lucide-react';
-import { JOB_OPENINGS, JobOpening, ACADEMY_INFO } from '../data/academyData';
+import { JobOpening, ACADEMY_INFO } from '../data/academyData';
+import { useJobOpenings } from '../hooks/useAcademyData';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { InvestmentSection } from '../components/InvestmentSection';
 import { useModalScrollLock } from '../utils/modalScrollLock';
@@ -15,6 +16,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
   onOpenEnrol = () => {},
   onOpenBrochure = () => {}
 }) => {
+  const { jobs: jobOpenings } = useJobOpenings();
   const [selectedJob, setSelectedJob] = useState<JobOpening | null>(null);
   const [applicantName, setApplicantName] = useState('');
   const [applicantEmail, setApplicantEmail] = useState('');
@@ -295,7 +297,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({
           threshold={0.1}
           className="divide-y divide-[#262626]"
         >
-          {JOB_OPENINGS.map((job) => (
+          {jobOpenings.map((job) => (
             <div
               key={job.id}
               className="py-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-white/[0.02] px-4 rounded-xl transition-colors"

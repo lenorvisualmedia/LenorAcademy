@@ -162,6 +162,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 </Link>
               </li>
               <li>
+                <Link to="/admin" className="text-[#a9a9a9] hover:text-white transition-colors flex items-center gap-1.5">
+                  <span>Control Center (Admin)</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://wa.me/919188374232"
                   target="_blank"

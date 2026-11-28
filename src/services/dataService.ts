@@ -9,6 +9,7 @@ import {
   BLOG_POSTS,
   CAMPAIGNS_DATA,
   JOB_OPENINGS,
+  INITIAL_EQUIPMENTS,
   PlacedStudent, 
   EventItem, 
   PastEventGalleryItem, 
@@ -17,7 +18,9 @@ import {
   FacultyMentor,
   BlogPost,
   CampaignItem,
-  JobOpening
+  JobOpening,
+  EquipmentItem,
+  EquipmentSection
 } from '../data/academyData';
 import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
 
@@ -1427,7 +1430,112 @@ export const deleteJobOpening = async (id: string): Promise<void> => {
 };
 
 // ============================================================================
-// 12. INITIAL DATABASE SEED HELPER (ALL 10 ENTITIES)
+// 12. STUDIO EQUIPMENTS & GEAR INVENTORY
+// ============================================================================
+
+export interface EquipmentRow {
+  id: string;
+  section: EquipmentSection;
+  name: string;
+  brand: string;
+  model?: string | null;
+  category: string;
+  badge?: string | null;
+  quantity: number;
+  sort_order?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+const mapRowToEquipment = (row: EquipmentRow): EquipmentItem => ({
+  id: row.id,
+  section: row.section,
+  name: row.name,
+  brand: row.brand || '',
+  model: row.model || undefined,
+  category: row.category || '',
+  badge: row.badge || undefined,
+  quantity: Number(row.quantity) || 1,
+  sortOrder: row.sort_order ?? 0,
+});
+
+const mapEquipmentToRow = (eq: EquipmentItem, sortOrder: number = 0): EquipmentRow => ({
+  id: eq.id,
+  section: eq.section,
+  name: eq.name,
+  brand: eq.brand || '',
+  model: eq.model || null,
+  category: eq.category || '',
+  badge: eq.badge || null,
+  quantity: Math.max(0, Number(eq.quantity) || 1),
+  sort_order: eq.sortOrder ?? sortOrder,
+});
+
+export const fetchEquipments = async (): Promise<EquipmentItem[]> => {
+  if (!isSupabaseConfigured()) return INITIAL_EQUIPMENTS;
+
+  try {
+    const { data, error } = await supabase
+      .from('equipments')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error || !data || data.length === 0) return INITIAL_EQUIPMENTS;
+    return (data as EquipmentRow[]).map(mapRowToEquipment);
+  } catch (err) {
+    console.warn('[dataService] fetchEquipments exception:', err);
+    return INITIAL_EQUIPMENTS;
+  }
+};
+
+const buildDefaultEquipmentRows = () => INITIAL_EQUIPMENTS.map((eq, i) => mapEquipmentToRow(eq, i));
+
+export const addEquipment = async (eq: Omit<EquipmentItem, 'id'> & { id?: string }): Promise<EquipmentItem> => {
+  const newEquipment: EquipmentItem = {
+    ...eq,
+    id: eq.id || `eq-${eq.section}-${Date.now().toString().slice(-6)}`,
+  };
+
+  if (!isSupabaseConfigured()) return newEquipment;
+
+  await ensureTableSeeded('equipments', buildDefaultEquipmentRows);
+
+  const row = mapEquipmentToRow(newEquipment, INITIAL_EQUIPMENTS.length + 1);
+  const { data, error } = await supabase.from('equipments').insert([row]).select().single();
+  if (error) throw new Error(error.message);
+  return mapRowToEquipment(data as EquipmentRow);
+};
+
+export const updateEquipment = async (id: string, updates: Partial<EquipmentItem>): Promise<EquipmentItem> => {
+  if (!isSupabaseConfigured()) throw new Error('Supabase not configured.');
+
+  await ensureTableSeeded('equipments', buildDefaultEquipmentRows);
+
+  const payload: Partial<EquipmentRow> = {};
+  if (updates.section !== undefined) payload.section = updates.section;
+  if (updates.name !== undefined) payload.name = updates.name;
+  if (updates.brand !== undefined) payload.brand = updates.brand;
+  if (updates.model !== undefined) payload.model = updates.model || null;
+  if (updates.category !== undefined) payload.category = updates.category;
+  if (updates.badge !== undefined) payload.badge = updates.badge || null;
+  if (updates.quantity !== undefined) payload.quantity = Math.max(0, Number(updates.quantity) || 1);
+  if (updates.sortOrder !== undefined) payload.sort_order = updates.sortOrder;
+
+  const { data, error } = await supabase.from('equipments').update(payload).eq('id', id).select().single();
+  if (error) throw new Error(error.message);
+  return mapRowToEquipment(data as EquipmentRow);
+};
+
+export const deleteEquipment = async (id: string): Promise<void> => {
+  if (!isSupabaseConfigured()) return;
+  await ensureTableSeeded('equipments', buildDefaultEquipmentRows);
+  const { error } = await supabase.from('equipments').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+};
+
+// ============================================================================
+// 13. INITIAL DATABASE SEED HELPER (ALL 11 ENTITIES)
 // ============================================================================
 
 export const seedInitialDataToSupabase = async (): Promise<{
@@ -1441,6 +1549,7 @@ export const seedInitialDataToSupabase = async (): Promise<{
   blogs: number;
   campaigns: number;
   jobs: number;
+  equipments: number;
 }> => {
   if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
 
@@ -1515,6 +1624,11 @@ export const seedInitialDataToSupabase = async (): Promise<{
   const { error: joErr } = await supabase.from('job_openings').upsert(jobRows, { onConflict: 'id' });
   if (joErr) console.warn('Job openings seed warning:', joErr.message);
 
+  // 11. Equipments & Gear Inventory
+  const equipmentRows = INITIAL_EQUIPMENTS.map((eq, i) => mapEquipmentToRow(eq, i));
+  const { error: eqErr } = await supabase.from('equipments').upsert(equipmentRows, { onConflict: 'id' });
+  if (eqErr) console.warn('Equipments seed warning:', eqErr.message);
+
   return {
     students: studentRows.length,
     events: eventRows.length,
@@ -1526,5 +1640,6 @@ export const seedInitialDataToSupabase = async (): Promise<{
     blogs: blogRows.length,
     campaigns: campaignRows.length,
     jobs: jobRows.length,
+    equipments: equipmentRows.length,
   };
 };

@@ -127,6 +127,25 @@ DROP POLICY IF EXISTS "Admin write job_openings" ON public.job_openings;
 DROP POLICY IF EXISTS "Allow all job_openings" ON public.job_openings;
 CREATE POLICY "Allow all job_openings" ON public.job_openings FOR ALL USING (true) WITH CHECK (true);
 
+-- 11. EQUIPMENTS & GEAR INVENTORY
+CREATE TABLE IF NOT EXISTS public.equipments (
+  id TEXT PRIMARY KEY,
+  section TEXT NOT NULL CHECK (section IN ('camera', 'lens', 'studio', 'product_lab')),
+  name TEXT NOT NULL,
+  brand TEXT NOT NULL DEFAULT '',
+  model TEXT,
+  category TEXT NOT NULL DEFAULT '',
+  badge TEXT,
+  quantity INT NOT NULL DEFAULT 1,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.equipments ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all equipments" ON public.equipments;
+CREATE POLICY "Allow all equipments" ON public.equipments FOR ALL USING (true) WITH CHECK (true);
+
 -- ==============================================================================
 -- GRANTS & PERMISSIONS
 -- ==============================================================================

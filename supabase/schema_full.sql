@@ -188,6 +188,21 @@ CREATE TABLE IF NOT EXISTS public.placement_posters (
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+-- 11. EQUIPMENTS & GEAR INVENTORY
+CREATE TABLE IF NOT EXISTS public.equipments (
+  id TEXT PRIMARY KEY,
+  section TEXT NOT NULL CHECK (section IN ('camera', 'lens', 'studio', 'product_lab')),
+  name TEXT NOT NULL,
+  brand TEXT NOT NULL DEFAULT '',
+  model TEXT,
+  category TEXT NOT NULL DEFAULT '',
+  badge TEXT,
+  quantity INT NOT NULL DEFAULT 1,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
 -- ==============================================================================
 -- ENABLE ROW LEVEL SECURITY (RLS) & POLICIES
 -- ==============================================================================
@@ -201,6 +216,7 @@ ALTER TABLE public.campaigns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.job_openings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.past_events_gallery ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.placement_posters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.equipments ENABLE ROW LEVEL SECURITY;
 
 -- Drop previous policies cleanly
 DROP POLICY IF EXISTS "Allow all placed_students" ON public.placed_students;
@@ -254,6 +270,8 @@ CREATE POLICY "Allow all campaigns" ON public.campaigns FOR ALL USING (true) WIT
 CREATE POLICY "Allow all job_openings" ON public.job_openings FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow all past_events_gallery" ON public.past_events_gallery FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow all placement_posters" ON public.placement_posters FOR ALL USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow all equipments" ON public.equipments;
+CREATE POLICY "Allow all equipments" ON public.equipments FOR ALL USING (true) WITH CHECK (true);
 
 -- ==============================================================================
 -- TABLE PERMISSIONS & GRANTS

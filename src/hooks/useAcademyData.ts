@@ -9,7 +9,8 @@ import {
   fetchMentors,
   fetchBlogPosts,
   fetchCampaigns,
-  fetchJobOpenings
+  fetchJobOpenings,
+  fetchEquipments
 } from '../services/dataService';
 import { 
   PLACED_STUDENTS, 
@@ -21,6 +22,7 @@ import {
   BLOG_POSTS,
   CAMPAIGNS_DATA,
   JOB_OPENINGS,
+  INITIAL_EQUIPMENTS,
   PlacedStudent, 
   EventItem, 
   PastEventGalleryItem, 
@@ -29,7 +31,8 @@ import {
   FacultyMentor,
   BlogPost,
   CampaignItem,
-  JobOpening
+  JobOpening,
+  EquipmentItem
 } from '../data/academyData';
 import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
 
@@ -281,4 +284,52 @@ export function useJobOpenings() {
   }, [refresh]);
 
   return { jobs, loading, error, refresh };
+}
+
+export function useEquipments() {
+  const [equipments, setEquipments] = useState<EquipmentItem[]>(() => INITIAL_EQUIPMENTS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await fetchEquipments();
+      setEquipments(data);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load equipments');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+
+    // ── Supabase Realtime: auto-refresh totals & lists whenever the
+    //    admin adds / edits / deletes any equipment row ──────────────
+    let channel: ReturnType<typeof import('../lib/supabase').supabase.channel> | null = null;
+    import('../lib/supabase').then(({ supabase, isSupabaseConfigured }) => {
+      if (!isSupabaseConfigured()) return;
+      channel = supabase
+        .channel('equipments-realtime')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'equipments' },
+          () => { refresh(); }
+        )
+        .subscribe();
+    });
+
+    return () => {
+      if (channel) {
+        import('../lib/supabase').then(({ supabase }) => {
+          supabase.removeChannel(channel!);
+        });
+      }
+    };
+  }, [refresh]);
+
+  return { equipments, loading, error, refresh };
 }

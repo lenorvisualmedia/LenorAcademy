@@ -2547,3 +2547,103 @@ export const CAMPAIGNS_DATA: CampaignItem[] = [
     sortOrder: 6,
   },
 ];
+
+// --------------------------------------------------------------------
+// STUDIO EQUIPMENTS & GEAR INVENTORY
+// --------------------------------------------------------------------
+export type EquipmentSection = 'camera' | 'lens' | 'studio' | 'product_lab';
+
+export interface EquipmentItem {
+  id: string;
+  section: EquipmentSection;
+  name: string;
+  brand: string;
+  model?: string;
+  category: string;
+  badge?: string;
+  quantity: number;
+  sortOrder?: number;
+}
+
+export const INITIAL_EQUIPMENTS: EquipmentItem[] = [
+  // Camera Bodies (12 models)
+  { id: 'eq-cam-01', section: 'camera', name: 'Sony A7 III (M3)', brand: 'Sony', category: 'Mirrorless Camera', badge: 'Full-Frame Industry Standard', quantity: 10, sortOrder: 1 },
+  { id: 'eq-cam-02', section: 'camera', name: 'Sony A6400', brand: 'Sony', category: 'APS-C Camera', badge: 'High-Speed APS-C Video Rig', quantity: 10, sortOrder: 2 },
+  { id: 'eq-cam-03', section: 'camera', name: 'Sony ZV-E10', brand: 'Sony', category: 'Vlog & Creator Camera', badge: 'Compact Vlog & Creator Rig', quantity: 10, sortOrder: 3 },
+  { id: 'eq-cam-04', section: 'camera', name: 'Sony A7 IV (M4)', brand: 'Sony', category: 'Mirrorless Camera', badge: 'Next-Gen 4K 10-Bit Hybrid', quantity: 5, sortOrder: 4 },
+  { id: 'eq-cam-05', section: 'camera', name: 'Sony A7R V (M5)', brand: 'Sony', category: 'Mirrorless Camera', badge: '61MP Flagship High-Res', quantity: 3, sortOrder: 5 },
+  { id: 'eq-cam-06', section: 'camera', name: 'Sony A7S III (S3)', brand: 'Sony', category: 'Cinema Mirrorless', badge: 'Low-Light 4K 120p Cinema', quantity: 2, sortOrder: 6 },
+  { id: 'eq-cam-07', section: 'camera', name: 'Nikon Z R', brand: 'Nikon', category: 'Mirrorless Camera', badge: 'Primary Practice Rig', quantity: 15, sortOrder: 7 },
+  { id: 'eq-cam-08', section: 'camera', name: 'Nikon Z5 II', brand: 'Nikon', category: 'Mirrorless Camera', badge: 'Full-Frame Hybrid', quantity: 10, sortOrder: 8 },
+  { id: 'eq-cam-09', section: 'camera', name: 'Nikon Z6 III', brand: 'Nikon', category: 'Mirrorless Camera', badge: 'High-Speed 6K Raw', quantity: 5, sortOrder: 9 },
+  { id: 'eq-cam-10', section: 'camera', name: 'Canon EOS 70D', brand: 'Canon', category: 'DSLR Camera', badge: 'Dual Pixel DSLR Rig', quantity: 1, sortOrder: 10 },
+  { id: 'eq-cam-11', section: 'camera', name: 'Canon EOS 1100D', brand: 'Canon', category: 'DSLR Camera', badge: 'Beginner Practice DSLR', quantity: 1, sortOrder: 11 },
+  { id: 'eq-cam-12', section: 'camera', name: 'Canon EOS 1300D', brand: 'Canon', category: 'DSLR Camera', badge: 'Foundation Training DSLR', quantity: 1, sortOrder: 12 },
+
+  // Prime & Zoom Lenses (18 models)
+  { id: 'eq-lens-01', section: 'lens', name: 'Nikkor Z 50mm f/1.4', brand: 'Nikkor Z', category: 'Standard Prime', badge: 'Standard Prime', quantity: 15, sortOrder: 13 },
+  { id: 'eq-lens-02', section: 'lens', name: 'Nikkor Z 85mm f/1.8 S', brand: 'Nikkor Z', category: 'Portrait Prime', badge: 'Portrait & Bokeh', quantity: 8, sortOrder: 14 },
+  { id: 'eq-lens-03', section: 'lens', name: 'Nikkor Z 180-600mm f/5.6-6.3 VR', brand: 'Nikkor Z', category: 'Telephoto Zoom', badge: 'Wildlife & Action', quantity: 3, sortOrder: 15 },
+  { id: 'eq-lens-04', section: 'lens', name: 'Nikkor Z 24mm f/1.8 S', brand: 'Nikkor Z', category: 'Wide Prime', badge: 'Wide Prime', quantity: 2, sortOrder: 16 },
+  { id: 'eq-lens-05', section: 'lens', name: 'Nikkor Z 35mm f/1.8 S', brand: 'Nikkor Z', category: 'Cine Prime', badge: 'S-Line Cine', quantity: 2, sortOrder: 17 },
+  { id: 'eq-lens-06', section: 'lens', name: 'Nikkor Z 50mm f/1.8 S', brand: 'Nikkor Z', category: 'Standard Prime', badge: 'Low-Light Master', quantity: 2, sortOrder: 18 },
+  { id: 'eq-lens-07', section: 'lens', name: 'Nikkor Z 35mm f/1.4', brand: 'Nikkor Z', category: 'Wide Prime', badge: 'Street & Doc', quantity: 1, sortOrder: 19 },
+  { id: 'eq-lens-08', section: 'lens', name: 'Nikkor Z 85mm f/1.2', brand: 'Nikkor Z', category: 'Portrait Prime', badge: 'Flagship Portrait', quantity: 1, sortOrder: 20 },
+  { id: 'eq-lens-09', section: 'lens', name: 'Nikkor Z 70-200mm f/2.8 VR S', brand: 'Nikkor Z', category: 'Telephoto Zoom', badge: 'Pro Telephoto', quantity: 1, sortOrder: 21 },
+  { id: 'eq-lens-10', section: 'lens', name: 'Nikkor Z 100-400mm f/4.5-5.6 VR S', brand: 'Nikkor Z', category: 'Telephoto Zoom', badge: 'Super-Telephoto', quantity: 1, sortOrder: 22 },
+  { id: 'eq-lens-11', section: 'lens', name: 'Sony FE 50mm f/1.8', brand: 'Sony', category: 'Standard Prime', badge: 'Full-Frame Standard Prime', quantity: 10, sortOrder: 23 },
+  { id: 'eq-lens-12', section: 'lens', name: '35mm f/1.4 Fast Prime', brand: 'Sony / E-Mount', category: 'Wide Prime', badge: 'Street & Cinematic Prime', quantity: 8, sortOrder: 24 },
+  { id: 'eq-lens-13', section: 'lens', name: '85mm f/1.4 Pro Portrait Prime', brand: 'Sony / E-Mount', category: 'Portrait Prime', badge: 'Flagship Bokeh & Low Light', quantity: 8, sortOrder: 25 },
+  { id: 'eq-lens-14', section: 'lens', name: '85mm f/1.8 Portrait Prime', brand: 'Sony / E-Mount', category: 'Portrait Prime', badge: 'Studio & Location Bokeh', quantity: 8, sortOrder: 26 },
+  { id: 'eq-lens-15', section: 'lens', name: 'Sony E 16mm Wide Prime', brand: 'Sony', category: 'Wide Prime', badge: 'Ultra-Wide Compact Prime', quantity: 5, sortOrder: 27 },
+  { id: 'eq-lens-16', section: 'lens', name: '24-70mm Standard Zoom', brand: 'E-Mount', category: 'Standard Zoom', badge: 'Commercial Zoom', quantity: 1, sortOrder: 28 },
+  { id: 'eq-lens-17', section: 'lens', name: '24mm Wide Prime', brand: 'E-Mount', category: 'Wide Prime', badge: 'Architecture & Landscape', quantity: 1, sortOrder: 29 },
+  { id: 'eq-lens-18', section: 'lens', name: 'Sony E 18mm Wide', brand: 'Sony', category: 'Wide Prime', badge: 'Wide-Angle Cine', quantity: 1, sortOrder: 30 },
+
+  // Studio Lighting & Grip (28 items)
+  { id: 'eq-studio-01', section: 'studio', name: 'Pocket Location Strobe', brand: 'Godox', model: 'AD 200 PRO', category: 'Strobes & Flash', quantity: 16, sortOrder: 31 },
+  { id: 'eq-studio-02', section: 'studio', name: 'Handheld Light Stick', brand: 'Godox', model: 'LC 500 LED Wand', category: 'Continuous Light', quantity: 5, sortOrder: 32 },
+  { id: 'eq-studio-03', section: 'studio', name: 'Studio Strobe System', brand: 'Godox', model: 'Studio Flash Units', category: 'Strobes & Flash', quantity: 4, sortOrder: 33 },
+  { id: 'eq-studio-04', section: 'studio', name: 'Continuous Video Light', brand: 'Godox / Studio', model: 'High-Output Video Lights', category: 'Continuous Light', quantity: 4, sortOrder: 34 },
+  { id: 'eq-studio-05', section: 'studio', name: 'Round-Head On-Camera Flash', brand: 'Godox', model: 'V1 Flash', category: 'Strobes & Flash', quantity: 3, sortOrder: 35 },
+  { id: 'eq-studio-06', section: 'studio', name: 'Pocket Location Strobe', brand: 'Godox', model: 'AD 200 PRO II', category: 'Strobes & Flash', quantity: 2, sortOrder: 36 },
+  { id: 'eq-studio-07', section: 'studio', name: 'Video Light LED Panel', brand: 'Studio', model: 'High-CRI Video LED', category: 'Continuous Light', quantity: 1, sortOrder: 37 },
+  { id: 'eq-studio-08', section: 'studio', name: 'Light - Strobe', brand: 'Godox', model: 'SK400 II', category: 'Strobes & Flash', quantity: 2, sortOrder: 38 },
+  { id: 'eq-studio-09', section: 'studio', name: 'Light - Strobe', brand: 'Godox', model: 'DP 600 III', category: 'Strobes & Flash', quantity: 2, sortOrder: 39 },
+  { id: 'eq-studio-10', section: 'studio', name: 'Trigger - DP 600', brand: 'Godox', model: 'Wireless Studio Trigger', category: 'Strobes & Flash', quantity: 1, sortOrder: 40 },
+  { id: 'eq-studio-11', section: 'studio', name: 'Light - Continuous Light', brand: 'Digitek', model: 'DCL 60w', category: 'Continuous Light', quantity: 1, sortOrder: 41 },
+  { id: 'eq-studio-12', section: 'studio', name: 'Light - Continuous Light', brand: 'Kodak', model: 'V225', category: 'Continuous Light', quantity: 2, sortOrder: 42 },
+  { id: 'eq-studio-13', section: 'studio', name: 'Tripod', brand: 'Manfrotto', model: 'MT055 XPRO3 Pro Tripod', category: 'Grip & Support', quantity: 1, sortOrder: 43 },
+  { id: 'eq-studio-14', section: 'studio', name: 'Modifier - Gobo', brand: 'Godox', model: 'BLP Gobo Projector', category: 'Modifiers & Shapers', quantity: 1, sortOrder: 44 },
+  { id: 'eq-studio-15', section: 'studio', name: 'Modifier - Soft Box', brand: 'Godox', model: 'P 120 L Parabolic', category: 'Modifiers & Shapers', quantity: 4, sortOrder: 45 },
+  { id: 'eq-studio-16', section: 'studio', name: 'Modifier - Strip Soft Box', brand: 'Jenie', model: 'Beauty Box BX 35 x 150', category: 'Modifiers & Shapers', quantity: 1, sortOrder: 46 },
+  { id: 'eq-studio-17', section: 'studio', name: 'Modifier - Soft Box', brand: 'Godox', model: 'S120 W', category: 'Modifiers & Shapers', quantity: 1, sortOrder: 47 },
+  { id: 'eq-studio-18', section: 'studio', name: 'Modifier - Umbrella Soft box', brand: 'Godox', model: 'CB 85D', category: 'Modifiers & Shapers', quantity: 1, sortOrder: 48 },
+  { id: 'eq-studio-19', section: 'studio', name: 'Modifier - Snooter', brand: '', model: 'Directional Conical Snoot', category: 'Modifiers & Shapers', quantity: 1, sortOrder: 49 },
+  { id: 'eq-studio-20', section: 'studio', name: 'Modifier - Reflector', brand: '', model: 'Multi-Disc Spill Reflector', category: 'Modifiers & Shapers', quantity: 1, sortOrder: 50 },
+  { id: 'eq-studio-21', section: 'studio', name: 'Stand', brand: '', model: 'C-Stand with Boom Arm', category: 'Grip & Support', quantity: 2, sortOrder: 51 },
+  { id: 'eq-studio-22', section: 'studio', name: 'Stand (Heavy Duty)', brand: '', model: 'Heavy Duty Stand', category: 'Grip & Support', quantity: 3, sortOrder: 52 },
+  { id: 'eq-studio-23', section: 'studio', name: 'Stand (Mini Duty)', brand: '', model: 'Mini Duty Stand', category: 'Grip & Support', quantity: 4, sortOrder: 53 },
+  { id: 'eq-studio-24', section: 'studio', name: 'Backdrop - Wall Backdrop', brand: '', model: 'Chroma Green', category: 'Backdrops & Surfaces', quantity: 1, sortOrder: 54 },
+  { id: 'eq-studio-25', section: 'studio', name: 'Backdrop - Wall Backdrop', brand: '', model: 'Muted Brown', category: 'Backdrops & Surfaces', quantity: 1, sortOrder: 55 },
+  { id: 'eq-studio-26', section: 'studio', name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless Black', category: 'Backdrops & Surfaces', quantity: 1, sortOrder: 56 },
+  { id: 'eq-studio-27', section: 'studio', name: 'Backdrop - Wall Backdrop', brand: '', model: '1 Extra Studio Wall', category: 'Backdrops & Surfaces', quantity: 1, sortOrder: 57 },
+  { id: 'eq-studio-28', section: 'studio', name: 'Clear Sheet', brand: '', model: 'Reflection Table Acrylic', category: 'Backdrops & Surfaces', quantity: 1, sortOrder: 58 },
+
+  // Product Lab & FX Staging (15 items)
+  { id: 'eq-lab-01', section: 'product_lab', name: 'Tripod', brand: 'Digitek', model: 'DTR-620 BH Ballhead', category: 'Tripods & Support', quantity: 1, sortOrder: 59 },
+  { id: 'eq-lab-02', section: 'product_lab', name: 'Tripod', brand: 'Digitek', model: 'DTR-520 BH Ballhead', category: 'Tripods & Support', quantity: 1, sortOrder: 60 },
+  { id: 'eq-lab-03', section: 'product_lab', name: 'Modifier - Softbox', brand: 'Digitek', model: '30CM Diffuser', category: 'Modifiers & Diffusers', quantity: 10, sortOrder: 61 },
+  { id: 'eq-lab-04', section: 'product_lab', name: 'Modifier - Snooter', brand: '', model: 'Macro Tabletop Snoot', category: 'Modifiers & Diffusers', quantity: 1, sortOrder: 62 },
+  { id: 'eq-lab-05', section: 'product_lab', name: 'Light Box', brand: '', model: 'Product Box - Tent Booth', category: 'Modifiers & Diffusers', quantity: 1, sortOrder: 63 },
+  { id: 'eq-lab-06', section: 'product_lab', name: 'Backdrop', brand: '', model: 'PVC Plain Black (Waterproof)', category: 'Tabletop Backdrops', quantity: 1, sortOrder: 64 },
+  { id: 'eq-lab-07', section: 'product_lab', name: 'Backdrop', brand: '', model: 'PVC Plain White (Waterproof)', category: 'Tabletop Backdrops', quantity: 1, sortOrder: 65 },
+  { id: 'eq-lab-08', section: 'product_lab', name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless White', category: 'Tabletop Backdrops', quantity: 1, sortOrder: 66 },
+  { id: 'eq-lab-09', section: 'product_lab', name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless Black', category: 'Tabletop Backdrops', quantity: 1, sortOrder: 67 },
+  { id: 'eq-lab-10', section: 'product_lab', name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless Red', category: 'Tabletop Backdrops', quantity: 1, sortOrder: 68 },
+  { id: 'eq-lab-11', section: 'product_lab', name: 'Stand', brand: '', model: 'Tabletop T-Stand', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 69 },
+  { id: 'eq-lab-12', section: 'product_lab', name: 'Hard Foam', brand: '', model: 'Black Bounce / Flag Board', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 70 },
+  { id: 'eq-lab-13', section: 'product_lab', name: 'Hard Foam', brand: '', model: 'White Bounce Board', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 71 },
+  { id: 'eq-lab-14', section: 'product_lab', name: 'Clips / Clamps', brand: '', model: 'Backdrop Clamps Grip', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 72 },
+  { id: 'eq-lab-15', section: 'product_lab', name: 'Aquarium', brand: '', model: 'High-Speed Water Splash Tank', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 73 },
+];

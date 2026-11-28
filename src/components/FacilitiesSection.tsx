@@ -26,7 +26,8 @@ import {
 } from 'lucide-react';
 import { AnimatedContent } from './AnimatedContent';
 import { PillButton } from './PillButton';
-import { ACADEMY_INFO } from '../data/academyData';
+import { ACADEMY_INFO, EquipmentItem } from '../data/academyData';
+import { useEquipments } from '../hooks/useAcademyData';
 import { useModalScrollLock } from '../utils/modalScrollLock';
 
 interface FacilitiesSectionProps {
@@ -52,123 +53,78 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
   // Lock background scroll and pause Lenis smooth scroll while lightbox is open
   useModalScrollLock(!!selectedImage, () => setSelectedImage(null));
 
-  // Multi-brand camera fleet data: Sony (40) + Nikon (30) + Canon (3) = 73 Total
-  const [cameraBrandFilter, setCameraBrandFilter] = useState<'All' | 'Sony' | 'Nikon' | 'Canon'>('All');
-  const cameraFleet = [
-    // Sony Cameras (40 Units)
-    { model: 'Sony A7 III (M3)', brand: 'Sony', count: 10, pct: 100.0, badge: 'Full-Frame Industry Standard' },
-    { model: 'Sony A6400', brand: 'Sony', count: 10, pct: 100.0, badge: 'High-Speed APS-C Video Rig' },
-    { model: 'Sony ZV-E10', brand: 'Sony', count: 10, pct: 100.0, badge: 'Compact Vlog & Creator Rig' },
-    { model: 'Sony A7 IV (M4)', brand: 'Sony', count: 5, pct: 50.0, badge: 'Next-Gen 4K 10-Bit Hybrid' },
-    { model: 'Sony A7R V (M5)', brand: 'Sony', count: 3, pct: 30.0, badge: '61MP Flagship High-Res' },
-    { model: 'Sony A7S III (S3)', brand: 'Sony', count: 2, pct: 20.0, badge: 'Low-Light 4K 120p Cinema' },
-    // Nikon Cameras (30 Units)
-    { model: 'Nikon Z R', brand: 'Nikon', count: 15, pct: 100.0, badge: 'Primary Practice Rig' },
-    { model: 'Nikon Z5 II', brand: 'Nikon', count: 10, pct: 66.7, badge: 'Full-Frame Hybrid' },
-    { model: 'Nikon Z6 III', brand: 'Nikon', count: 5, pct: 33.3, badge: 'High-Speed 6K Raw' },
-    // Canon Cameras (3 Units)
-    { model: 'Canon EOS 70D', brand: 'Canon', count: 1, pct: 10.0, badge: 'Dual Pixel DSLR Rig' },
-    { model: 'Canon EOS 1100D', brand: 'Canon', count: 1, pct: 10.0, badge: 'Beginner Practice DSLR' },
-    { model: 'Canon EOS 1300D', brand: 'Canon', count: 1, pct: 10.0, badge: 'Foundation Training DSLR' }
+  const { equipments } = useEquipments();
+
+  // Dynamic equipment slices derived from backend / static fallback
+  const cameraFleet = equipments.filter(e => e.section === 'camera');
+  const lensFleet = equipments.filter(e => e.section === 'lens');
+  const studioInventory = equipments.filter(e => e.section === 'studio');
+  const productLabInventory = equipments.filter(e => e.section === 'product_lab');
+
+  const totalCameras = cameraFleet.reduce((sum, item) => sum + item.quantity, 0);
+  const totalLenses = lensFleet.reduce((sum, item) => sum + item.quantity, 0);
+  const totalStudioAssets = studioInventory.reduce((sum, item) => sum + item.quantity, 0);
+  const totalProductLabAssets = productLabInventory.reduce((sum, item) => sum + item.quantity, 0);
+  const totalFleetAssets = totalCameras + totalLenses + totalStudioAssets + totalProductLabAssets;
+
+  // Multi-brand camera fleet state & filters
+  const [cameraBrandFilter, setCameraBrandFilter] = useState<string>('All');
+  const cameraBrandOrder = ['Sony', 'Nikon', 'Canon'];
+  const presentCameraBrands = Array.from(new Set(cameraFleet.map(c => c.brand).filter(Boolean)));
+  const cameraBrands = [
+    ...cameraBrandOrder.filter(b => presentCameraBrands.includes(b)),
+    ...presentCameraBrands.filter(b => !cameraBrandOrder.includes(b)),
   ];
 
   const filteredCameraFleet = cameraBrandFilter === 'All'
     ? cameraFleet
     : cameraFleet.filter(cam => cam.brand === cameraBrandFilter);
 
-  // Multi-brand optics fleet data: Nikkor Z (36) + Sony & E-Mount (42) = 78 Total
-  const [lensBrandFilter, setLensBrandFilter] = useState<'All' | 'Nikkor Z' | 'Sony & E-Mount'>('All');
-  const lensFleet = [
-    // Nikkor Z (36 Units)
-    { name: 'Nikkor Z 50mm f/1.4', brand: 'Nikkor Z', count: 15, pct: 100.0, tag: 'Standard Prime' },
-    { name: 'Nikkor Z 85mm f/1.8 S', brand: 'Nikkor Z', count: 8, pct: 53.3, tag: 'Portrait & Bokeh' },
-    { name: 'Nikkor Z 180-600mm f/5.6-6.3 VR', brand: 'Nikkor Z', count: 3, pct: 20.0, tag: 'Wildlife & Action' },
-    { name: 'Nikkor Z 24mm f/1.8 S', brand: 'Nikkor Z', count: 2, pct: 13.3, tag: 'Wide Prime' },
-    { name: 'Nikkor Z 35mm f/1.8 S', brand: 'Nikkor Z', count: 2, pct: 13.3, tag: 'S-Line Cine' },
-    { name: 'Nikkor Z 50mm f/1.8 S', brand: 'Nikkor Z', count: 2, pct: 13.3, tag: 'Low-Light Master' },
-    { name: 'Nikkor Z 35mm f/1.4', brand: 'Nikkor Z', count: 1, pct: 6.7, tag: 'Street & Doc' },
-    { name: 'Nikkor Z 85mm f/1.2', brand: 'Nikkor Z', count: 1, pct: 6.7, tag: 'Flagship Portrait' },
-    { name: 'Nikkor Z 70-200mm f/2.8 VR S', brand: 'Nikkor Z', count: 1, pct: 6.7, tag: 'Pro Telephoto' },
-    { name: 'Nikkor Z 100-400mm f/4.5-5.6 VR S', brand: 'Nikkor Z', count: 1, pct: 6.7, tag: 'Super-Telephoto' },
-    // Sony & E-Mount (42 Units)
-    { name: 'Sony FE 50mm f/1.8', brand: 'Sony', count: 10, pct: 66.7, tag: 'Full-Frame Standard Prime' },
-    { name: '35mm f/1.4 Fast Prime', brand: 'Sony / E-Mount', count: 8, pct: 53.3, tag: 'Street & Cinematic Prime' },
-    { name: '85mm f/1.4 Pro Portrait Prime', brand: 'Sony / E-Mount', count: 8, pct: 53.3, tag: 'Flagship Bokeh & Low Light' },
-    { name: '85mm f/1.8 Portrait Prime', brand: 'Sony / E-Mount', count: 8, pct: 53.3, tag: 'Studio & Location Bokeh' },
-    { name: 'Sony E 16mm Wide Prime', brand: 'Sony', count: 5, pct: 33.3, tag: 'Ultra-Wide Compact Prime' },
-    { name: '24-70mm Standard Zoom', brand: 'E-Mount', count: 1, pct: 6.7, tag: 'Commercial Zoom' },
-    { name: '24mm Wide Prime', brand: 'E-Mount', count: 1, pct: 6.7, tag: 'Architecture & Landscape' },
-    { name: 'Sony E 18mm Wide', brand: 'Sony', count: 1, pct: 6.7, tag: 'Wide-Angle Cine' }
+  // Multi-brand optics fleet state & filters
+  const [lensBrandFilter, setLensBrandFilter] = useState<string>('All');
+  const sonyEMountBrands = new Set(['Sony', 'Sony / E-Mount', 'E-Mount']);
+  const nikkorZLenses = lensFleet.filter(l => l.brand === 'Nikkor Z');
+  const sonyEMountLenses = lensFleet.filter(l => sonyEMountBrands.has(l.brand));
+  const otherLensBrands = Array.from(
+    new Set(lensFleet.filter(l => l.brand !== 'Nikkor Z' && !sonyEMountBrands.has(l.brand) && l.brand.trim() !== '').map(l => l.brand))
+  );
+  const lensFilterOptions = [
+    { key: 'All', label: 'All', count: totalLenses },
+    ...(nikkorZLenses.length > 0 ? [{ key: 'Nikkor Z', label: 'Nikkor Z', count: nikkorZLenses.reduce((s, l) => s + l.quantity, 0) }] : []),
+    ...(sonyEMountLenses.length > 0 ? [{ key: 'Sony & E-Mount', label: 'Sony & E-Mount', count: sonyEMountLenses.reduce((s, l) => s + l.quantity, 0) }] : []),
+    ...otherLensBrands.map(b => ({ key: b, label: b, count: lensFleet.filter(l => l.brand === b).reduce((s, l) => s + l.quantity, 0) })),
   ];
 
   const filteredLensFleet = lensBrandFilter === 'All'
     ? lensFleet
     : lensBrandFilter === 'Nikkor Z'
-      ? lensFleet.filter(lens => lens.brand === 'Nikkor Z')
-      : lensFleet.filter(lens => lens.brand !== 'Nikkor Z');
+      ? nikkorZLenses
+      : lensBrandFilter === 'Sony & E-Mount'
+        ? sonyEMountLenses
+        : lensFleet.filter(lens => lens.brand === lensBrandFilter);
+
+  const getOrderedCategories = (preferred: string[], items: EquipmentItem[]) => {
+    const present = Array.from(new Set(items.map(i => i.category).filter(Boolean)));
+    const ordered = preferred.filter(cat => present.includes(cat));
+    const extras = present.filter(cat => !preferred.includes(cat));
+    return ['All', ...ordered, ...extras];
+  };
 
   // Studio categories & state
-  const studioCategories = ['All', 'Strobes & Flash', 'Continuous Light', 'Modifiers & Shapers', 'Grip & Support', 'Backdrops & Surfaces'] as const;
+  const studioCategories = getOrderedCategories(
+    ['Strobes & Flash', 'Continuous Light', 'Modifiers & Shapers', 'Grip & Support', 'Backdrops & Surfaces'],
+    studioInventory
+  );
   const [studioCategory, setStudioCategory] = useState<string>('All');
   const [studioViewMode, setStudioViewMode] = useState<'list' | 'table'>('list');
 
   // Product Lab categories & state
-  const productLabCategories = ['All', 'Tripods & Support', 'Modifiers & Diffusers', 'Tabletop Backdrops', 'Staging, Grip & FX'] as const;
+  const productLabCategories = getOrderedCategories(
+    ['Tripods & Support', 'Modifiers & Diffusers', 'Tabletop Backdrops', 'Staging, Grip & FX'],
+    productLabInventory
+  );
   const [productLabCategory, setProductLabCategory] = useState<string>('All');
   const [productLabViewMode, setProductLabViewMode] = useState<'list' | 'table'>('list');
-
-  // Studio & Lighting Inventory (68 Total Units including 35 Portable/Location Flash & Video Light Units)
-  const studioInventory = [
-    // Portable & On-Location Flash & Light Units (35 Units)
-    { name: 'Pocket Location Strobe', brand: 'Godox', model: 'AD 200 PRO', qty: 16, category: 'Strobes & Flash', pct: 100 },
-    { name: 'Handheld Light Stick', brand: 'Godox', model: 'LC 500 LED Wand', qty: 5, category: 'Continuous Light', pct: 50 },
-    { name: 'Studio Strobe System', brand: 'Godox', model: 'Studio Flash Units', qty: 4, category: 'Strobes & Flash', pct: 40 },
-    { name: 'Continuous Video Light', brand: 'Godox / Studio', model: 'High-Output Video Lights', qty: 4, category: 'Continuous Light', pct: 40 },
-    { name: 'Round-Head On-Camera Flash', brand: 'Godox', model: 'V1 Flash', qty: 3, category: 'Strobes & Flash', pct: 30 },
-    { name: 'Pocket Location Strobe', brand: 'Godox', model: 'AD 200 PRO II', qty: 2, category: 'Strobes & Flash', pct: 25 },
-    { name: 'Video Light LED Panel', brand: 'Studio', model: 'High-CRI Video LED', qty: 1, category: 'Continuous Light', pct: 20 },
-    // Studio Fixed Equipment (33 Units)
-    { name: 'Light - Strobe', brand: 'Godox', model: 'SK400 II', qty: 2, category: 'Strobes & Flash', pct: 50 },
-    { name: 'Light - Strobe', brand: 'Godox', model: 'DP 600 III', qty: 2, category: 'Strobes & Flash', pct: 50 },
-    { name: 'Trigger - DP 600', brand: 'Godox', model: 'Wireless Studio Trigger', qty: 1, category: 'Strobes & Flash', pct: 25 },
-    { name: 'Light - Continuous Light', brand: 'Digitek', model: 'DCL 60w', qty: 1, category: 'Continuous Light', pct: 25 },
-    { name: 'Light - Continuous Light', brand: 'Kodak', model: 'V225', qty: 2, category: 'Continuous Light', pct: 50 },
-    { name: 'Tripod', brand: 'Manfrotto', model: 'MT055 XPRO3 Pro Tripod', qty: 1, category: 'Grip & Support', pct: 25 },
-    { name: 'Modifier - Gobo', brand: 'Godox', model: 'BLP Gobo Projector', qty: 1, category: 'Modifiers & Shapers', pct: 25 },
-    { name: 'Modifier - Soft Box', brand: 'Godox', model: 'P 120 L Parabolic', qty: 4, category: 'Modifiers & Shapers', pct: 100 },
-    { name: 'Modifier - Strip Soft Box', brand: 'Jenie', model: 'Beauty Box BX 35 x 150', qty: 1, category: 'Modifiers & Shapers', pct: 25 },
-    { name: 'Modifier - Soft Box', brand: 'Godox', model: 'S120 W', qty: 1, category: 'Modifiers & Shapers', pct: 25 },
-    { name: 'Modifier - Umbrella Soft box', brand: 'Godox', model: 'CB 85D', qty: 1, category: 'Modifiers & Shapers', pct: 25 },
-    { name: 'Modifier - Snooter', brand: '', model: 'Directional Conical Snoot', qty: 1, category: 'Modifiers & Shapers', pct: 25 },
-    { name: 'Modifier - Reflector', brand: '', model: 'Multi-Disc Spill Reflector', qty: 1, category: 'Modifiers & Shapers', pct: 25 },
-    { name: 'Stand', brand: '', model: 'C-Stand with Boom Arm', qty: 2, category: 'Grip & Support', pct: 50 },
-    { name: 'Stand (Heavy Duty)', brand: '', model: 'Heavy Duty Stand', qty: 3, category: 'Grip & Support', pct: 75 },
-    { name: 'Stand (Mini Duty)', brand: '', model: 'Mini Duty Stand', qty: 4, category: 'Grip & Support', pct: 100 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: 'Chroma Green', qty: 1, category: 'Backdrops & Surfaces', pct: 25 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: 'Muted Brown', qty: 1, category: 'Backdrops & Surfaces', pct: 25 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless Black', qty: 1, category: 'Backdrops & Surfaces', pct: 25 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: '1 Extra Studio Wall', qty: 1, category: 'Backdrops & Surfaces', pct: 25 },
-    { name: 'Clear Sheet', brand: '', model: 'Reflection Table Acrylic', qty: 1, category: 'Backdrops & Surfaces', pct: 25 }
-  ];
-
-  // Product Lab Inventory (23 Total Units)
-  const productLabInventory = [
-    { name: 'Tripod', brand: 'Digitek', model: 'DTR-620 BH Ballhead', qty: 1, category: 'Tripods & Support', pct: 10 },
-    { name: 'Tripod', brand: 'Digitek', model: 'DTR-520 BH Ballhead', qty: 1, category: 'Tripods & Support', pct: 10 },
-    { name: 'Modifier - Softbox', brand: 'Digitek', model: '30CM Diffuser', qty: 10, category: 'Modifiers & Diffusers', pct: 100 },
-    { name: 'Modifier - Snooter', brand: '', model: 'Macro Tabletop Snoot', qty: 1, category: 'Modifiers & Diffusers', pct: 10 },
-    { name: 'Light Box', brand: '', model: 'Product Box - Tent Booth', qty: 1, category: 'Modifiers & Diffusers', pct: 10 },
-    { name: 'Backdrop', brand: '', model: 'PVC Plain Black (Waterproof)', qty: 1, category: 'Tabletop Backdrops', pct: 10 },
-    { name: 'Backdrop', brand: '', model: 'PVC Plain White (Waterproof)', qty: 1, category: 'Tabletop Backdrops', pct: 10 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless White', qty: 1, category: 'Tabletop Backdrops', pct: 10 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless Black', qty: 1, category: 'Tabletop Backdrops', pct: 10 },
-    { name: 'Backdrop - Wall Backdrop', brand: '', model: 'Seamless Red', qty: 1, category: 'Tabletop Backdrops', pct: 10 },
-    { name: 'Stand', brand: '', model: 'Tabletop T-Stand', qty: 1, category: 'Staging, Grip & FX', pct: 10 },
-    { name: 'Hard Foam', brand: '', model: 'Black Bounce / Flag Board', qty: 1, category: 'Staging, Grip & FX', pct: 10 },
-    { name: 'Hard Foam', brand: '', model: 'White Bounce Board', qty: 1, category: 'Staging, Grip & FX', pct: 10 },
-    { name: 'Clips / Clamps', brand: '', model: 'Backdrop Clamps Grip', qty: 1, category: 'Staging, Grip & FX', pct: 10 },
-    { name: 'Aquarium', brand: '', model: 'High-Speed Water Splash Tank', qty: 1, category: 'Staging, Grip & FX', pct: 10 }
-  ];
 
   const filteredStudioItems = studioCategory === 'All'
     ? studioInventory
@@ -294,7 +250,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
 
             <div className="rounded-[22px] bg-white text-black p-6 sm:p-8 shadow-xl border border-neutral-100 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
               <span className="block text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-amber-600 leading-none">
-                73
+                {totalCameras}
               </span>
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-neutral-500 mt-3 block">
                 Total cameras
@@ -303,7 +259,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
 
             <div className="rounded-[22px] bg-white text-black p-6 sm:p-8 shadow-xl border border-neutral-100 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300">
               <span className="block text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-black leading-none">
-                78
+                {totalLenses}
               </span>
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-neutral-500 mt-3 block">
                 Total lenses
@@ -790,7 +746,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
               Gear you’ll shoot with
             </h2>
             <p className="mt-3 text-neutral-300 font-light text-base sm:text-lg max-w-3xl leading-relaxed">
-              Students train on professional Sony, Nikon and Canon camera bodies, prime and zoom optics, high-output Godox strobes, and commercial tabletop product rigs. 200+ specialized production assets with zero equipment deposit or camera fee required.
+              Students train on professional Sony, Nikon and Canon camera bodies, prime and zoom optics, high-output Godox strobes, and commercial tabletop product rigs. {totalFleetAssets}+ specialized production assets with zero equipment deposit or camera fee required.
             </p>
           </div>
 
@@ -812,7 +768,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                   </div>
                   <div className="text-right">
                     <div className="text-6xl sm:text-7xl font-black text-black tracking-tighter leading-none">
-                      73
+                      {totalCameras}
                     </div>
                     <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mt-1">
                       Total cameras
@@ -822,8 +778,10 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
 
                 {/* Brand Filter Pills */}
                 <div className="flex items-center gap-1.5 py-3 border-b border-neutral-200 overflow-x-auto sm:flex-wrap no-scrollbar">
-                  {(['All', 'Sony', 'Nikon', 'Canon'] as const).map((brand) => {
-                    const count = brand === 'All' ? 73 : brand === 'Sony' ? 40 : brand === 'Nikon' ? 30 : 3;
+                  {(['All', ...cameraBrands] as const).map((brand) => {
+                    const count = brand === 'All'
+                      ? totalCameras
+                      : cameraFleet.filter(c => c.brand === brand).reduce((s, c) => s + c.quantity, 0);
                     return (
                       <button
                         key={brand}
@@ -844,18 +802,18 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                 {/* Camera List */}
                 <div className="divide-y divide-neutral-200 pt-2 max-h-[440px] overflow-y-auto minimal-scrollbar pr-1">
                   {filteredCameraFleet.map((cam, i) => (
-                    <div key={i} className="py-3 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
+                    <div key={cam.id || i} className="py-3 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs sm:text-sm font-bold text-neutral-900">
-                            {cam.model}
+                            {cam.name}
                           </span>
                           <span className="sm:hidden px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-700 font-mono text-[9px] font-bold uppercase border border-neutral-200">
                             {cam.brand}
                           </span>
                         </div>
                         <div className="text-[11px] text-neutral-500 font-mono truncate">
-                          {cam.badge}
+                          {cam.badge || cam.category}
                         </div>
                       </div>
                       
@@ -866,7 +824,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                       </div>
 
                       <div className="text-base sm:text-lg font-bold text-black text-right font-mono">
-                        {cam.count}
+                        {cam.quantity}
                       </div>
                     </div>
                   ))}
@@ -874,8 +832,12 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
               </div>
 
               {/* Extra Support Rigs Note */}
-              <div className="mt-8 pt-4 border-t border-neutral-200 text-xs text-neutral-600 flex items-center justify-between font-medium">
-                <span>Sony (40) · Nikon (30) · Canon (3)</span>
+              <div className="mt-8 pt-4 border-t border-neutral-200 text-xs text-neutral-600 flex items-center justify-between gap-3 font-medium flex-wrap">
+                <span>
+                  {cameraBrands
+                    .map(b => `${b} (${cameraFleet.filter(c => c.brand === b).reduce((s, c) => s + c.quantity, 0)})`)
+                    .join(' · ')}
+                </span>
                 <span className="text-amber-700 font-bold">1 Camera per 3–4 students</span>
               </div>
             </article>
@@ -895,7 +857,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                   </div>
                   <div className="text-right">
                     <div className="text-6xl sm:text-7xl font-black text-black tracking-tighter leading-none">
-                      78
+                      {totalLenses}
                     </div>
                     <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mt-1">
                       Total lenses
@@ -905,29 +867,26 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
 
                 {/* Brand Filter Pills */}
                 <div className="flex items-center gap-1.5 py-3 border-b border-neutral-200 overflow-x-auto sm:flex-wrap no-scrollbar">
-                  {(['All', 'Nikkor Z', 'Sony & E-Mount'] as const).map((brand) => {
-                    const count = brand === 'All' ? 78 : brand === 'Nikkor Z' ? 36 : 42;
-                    return (
-                      <button
-                        key={brand}
-                        type="button"
-                        onClick={() => setLensBrandFilter(brand)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all shrink-0 ${
-                          lensBrandFilter === brand
-                            ? 'bg-black text-white font-bold shadow-sm'
-                            : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                        }`}
-                      >
-                        {brand} ({count})
-                      </button>
-                    );
-                  })}
+                  {lensFilterOptions.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setLensBrandFilter(opt.key)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all shrink-0 ${
+                        lensBrandFilter === opt.key
+                          ? 'bg-black text-white font-bold shadow-sm'
+                          : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                      }`}
+                    >
+                      {opt.label} ({opt.count})
+                    </button>
+                  ))}
                 </div>
 
                 {/* Lens List */}
                 <div className="divide-y divide-neutral-200 pt-2 max-h-[440px] overflow-y-auto minimal-scrollbar pr-1">
                   {filteredLensFleet.map((lens, i) => (
-                    <div key={i} className="py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
+                    <div key={lens.id || i} className="py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs sm:text-sm font-bold text-neutral-900 truncate">
@@ -938,7 +897,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                           </span>
                         </div>
                         <div className="text-[11px] text-neutral-500 font-mono truncate">
-                          {lens.tag}
+                          {lens.badge || lens.category}
                         </div>
                       </div>
 
@@ -949,7 +908,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                       </div>
 
                       <div className="text-base sm:text-lg font-bold text-black text-right font-mono">
-                        {lens.count}
+                        {lens.quantity}
                       </div>
                     </div>
                   ))}
@@ -957,8 +916,13 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
               </div>
 
               {/* Extra Support Rigs Note */}
-              <div className="mt-8 pt-4 border-t border-neutral-200 text-xs text-neutral-600 flex items-center justify-between font-medium">
-                <span>Nikkor Z (36) · Sony &amp; E-Mount (42)</span>
+              <div className="mt-8 pt-4 border-t border-neutral-200 text-xs text-neutral-600 flex items-center justify-between gap-3 font-medium flex-wrap">
+                <span>
+                  {lensFilterOptions
+                    .filter(o => o.key !== 'All')
+                    .map(o => `${o.label} (${o.count})`)
+                    .join(' · ')}
+                </span>
                 <span className="text-emerald-700 font-bold">Fast Primes &amp; Zooms</span>
               </div>
             </article>
@@ -1019,7 +983,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
 
                     <div className="text-right">
                       <div className="text-5xl sm:text-7xl font-black text-black tracking-tighter leading-none">
-                        68
+                        {totalStudioAssets}
                       </div>
                       <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mt-1">
                         Total assets
@@ -1062,12 +1026,12 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                   {cat}
                                 </span>
                                 <span className="text-[10px] font-mono text-neutral-400 font-semibold">
-                                  {items.reduce((sum, item) => sum + item.qty, 0)} units
+                                  {items.reduce((sum, item) => sum + item.quantity, 0)} units
                                 </span>
                               </div>
                               <div className="divide-y divide-neutral-200">
                                 {items.map((item, i) => (
-                                  <div key={i} className="py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
+                                  <div key={item.id || i} className="py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
                                     <div className="min-w-0 pr-2">
                                       <div className="flex items-center gap-2 flex-wrap">
                                         <span className="text-xs sm:text-sm font-bold text-neutral-900">
@@ -1080,7 +1044,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                         )}
                                       </div>
                                       <div className="text-[11px] text-neutral-500 font-mono truncate">
-                                        {item.model}
+                                        {item.model || item.badge || '—'}
                                       </div>
                                     </div>
                                     
@@ -1097,7 +1061,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                     </div>
 
                                     <div className="text-base sm:text-lg font-bold text-black text-right font-mono">
-                                      {item.qty}
+                                      {item.quantity}
                                     </div>
                                   </div>
                                 ))}
@@ -1120,7 +1084,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                         </thead>
                         <tbody className="divide-y divide-neutral-200">
                           {filteredStudioItems.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-neutral-50 transition-colors">
+                            <tr key={item.id || idx} className="hover:bg-neutral-50 transition-colors">
                               <td className="py-2.5 pr-3 font-bold text-neutral-900">
                                 {item.name}
                               </td>
@@ -1137,7 +1101,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                 {item.model || '—'}
                               </td>
                               <td className="py-2.5 pl-3 font-mono font-black text-black text-right text-sm">
-                                {item.qty}
+                                {item.quantity}
                               </td>
                             </tr>
                           ))}
@@ -1207,7 +1171,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
 
                     <div className="text-right">
                       <div className="text-5xl sm:text-7xl font-black text-black tracking-tighter leading-none">
-                        23
+                        {totalProductLabAssets}
                       </div>
                       <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mt-1">
                         Total assets
@@ -1250,12 +1214,12 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                   {cat}
                                 </span>
                                 <span className="text-[10px] font-mono text-neutral-400 font-semibold">
-                                  {items.reduce((sum, item) => sum + item.qty, 0)} units
+                                  {items.reduce((sum, item) => sum + item.quantity, 0)} units
                                 </span>
                               </div>
                               <div className="divide-y divide-neutral-200">
                                 {items.map((item, i) => (
-                                  <div key={i} className="py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
+                                  <div key={item.id || i} className="py-2.5 grid grid-cols-[1fr_auto] sm:grid-cols-[1.5fr_1fr_48px] gap-3 items-center">
                                     <div className="min-w-0 pr-2">
                                       <div className="flex items-center gap-2 flex-wrap">
                                         <span className="text-xs sm:text-sm font-bold text-neutral-900">
@@ -1268,7 +1232,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                         )}
                                       </div>
                                       <div className="text-[11px] text-neutral-500 font-mono truncate">
-                                        {item.model}
+                                        {item.model || item.badge || '—'}
                                       </div>
                                     </div>
                                     
@@ -1285,7 +1249,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                     </div>
 
                                     <div className="text-base sm:text-lg font-bold text-black text-right font-mono">
-                                      {item.qty}
+                                      {item.quantity}
                                     </div>
                                   </div>
                                 ))}
@@ -1308,7 +1272,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                         </thead>
                         <tbody className="divide-y divide-neutral-200">
                           {filteredProductLabItems.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-neutral-50 transition-colors">
+                            <tr key={item.id || idx} className="hover:bg-neutral-50 transition-colors">
                               <td className="py-2.5 pr-3 font-bold text-neutral-900">
                                 {item.name}
                               </td>
@@ -1325,7 +1289,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                                 {item.model || '—'}
                               </td>
                               <td className="py-2.5 pl-3 font-mono font-black text-black text-right text-sm">
-                                {item.qty}
+                                {item.quantity}
                               </td>
                             </tr>
                           ))}

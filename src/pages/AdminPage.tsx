@@ -29,7 +29,8 @@ import {
   FileText,
   Briefcase,
   Compass,
-  Award
+  Award,
+  Camera
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -71,6 +72,10 @@ import {
   addJobOpening,
   updateJobOpening,
   deleteJobOpening,
+  fetchEquipments,
+  addEquipment,
+  updateEquipment,
+  deleteEquipment,
   uploadMediaFile,
   seedInitialDataToSupabase
 } from '../services/dataService';
@@ -83,7 +88,9 @@ import {
   FacultyMentor,
   BlogPost,
   CampaignItem,
-  JobOpening
+  JobOpening,
+  EquipmentItem,
+  EquipmentSection
 } from '../data/academyData';
 import { PlacementPoster } from '../data/placementPostersData';
 import { StudentHoloCard } from '../components/StudentHoloCard';
@@ -99,6 +106,7 @@ type AdminTab =
   | 'blogs' 
   | 'campaigns' 
   | 'jobs' 
+  | 'equipments'
   | 'gallery' 
   | 'posters' 
   | 'setup';
@@ -193,6 +201,8 @@ export const AdminPage: React.FC = () => {
   const [jobs, setJobs] = useState<JobOpening[]>([]);
   const [gallery, setGallery] = useState<PastEventGalleryItem[]>([]);
   const [posters, setPosters] = useState<PlacementPoster[]>([]);
+  const [equipments, setEquipments] = useState<EquipmentItem[]>([]);
+  const [equipmentSectionFilter, setEquipmentSectionFilter] = useState<'all' | EquipmentSection>('all');
 
   const [loadingData, setLoadingData] = useState(false);
   const [operationMsg, setOperationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -372,6 +382,19 @@ export const AdminPage: React.FC = () => {
     highlight: '',
   });
 
+  // 11. Equipment Modal
+  const [equipmentModalOpen, setEquipmentModalOpen] = useState(false);
+  const [editingEquipment, setEditingEquipment] = useState<EquipmentItem | null>(null);
+  const [equipmentForm, setEquipmentForm] = useState<Omit<EquipmentItem, 'id'>>({
+    section: 'camera',
+    name: '',
+    brand: 'Sony',
+    model: '',
+    category: 'Mirrorless Camera',
+    badge: '',
+    quantity: 1,
+  });
+
   // --------------------------------------------------------------------------
   // Auth listener
   // --------------------------------------------------------------------------
@@ -395,7 +418,7 @@ export const AdminPage: React.FC = () => {
   const loadAllData = async () => {
     setLoadingData(true);
     try {
-      const [st, ev, sc, gl, po, pr, me, bl, ca, jo] = await Promise.all([
+      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq] = await Promise.all([
         fetchPlacedStudents(),
         fetchEvents(),
         fetchSuccessStories(),
@@ -406,6 +429,7 @@ export const AdminPage: React.FC = () => {
         fetchBlogPosts(),
         fetchCampaigns(),
         fetchJobOpenings(),
+        fetchEquipments(),
       ]);
       setStudents(st);
       setEvents(ev);
@@ -417,6 +441,7 @@ export const AdminPage: React.FC = () => {
       setBlogs(bl);
       setCampaigns(ca);
       setJobs(jo);
+      setEquipments(eq);
     } catch (err: any) {
       console.error(err);
     } finally {
@@ -460,11 +485,11 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleSeedData = async () => {
-    if (!window.confirm('Import all initial academy data (10 courses, 8 mentors, blogs, campaigns, jobs, students) into Supabase?')) return;
+    if (!window.confirm('Import all initial academy data (10 courses, 8 mentors, blogs, campaigns, jobs, students, equipments) into Supabase?')) return;
     setSeeding(true);
     try {
       const counts = await seedInitialDataToSupabase();
-      notify(`Successfully imported: ${counts.programs} courses, ${counts.mentors} mentors, ${counts.blogs} blogs, ${counts.campaigns} campaigns, ${counts.jobs} jobs, ${counts.students} students!`);
+      notify(`Successfully imported: ${counts.programs} courses, ${counts.mentors} mentors, ${counts.blogs} blogs, ${counts.campaigns} campaigns, ${counts.jobs} jobs, ${counts.equipments} equipments, ${counts.students} students!`);
       loadAllData();
     } catch (err: any) {
       notify(err.message || 'Import failed', 'error');
@@ -1000,6 +1025,90 @@ export const AdminPage: React.FC = () => {
   };
 
   // --------------------------------------------------------------------------
+  // 8b. Equipments Handlers
+  // --------------------------------------------------------------------------
+  const EQUIPMENT_SECTION_LABELS: Record<EquipmentSection, string> = {
+    camera: 'Camera Bodies',
+    lens: 'Prime & Zoom Lenses',
+    studio: 'Studio Lighting & Grip',
+    product_lab: 'Product Lab & FX Staging',
+  };
+
+  const EQUIPMENT_CATEGORY_PRESETS: Record<EquipmentSection, string[]> = {
+    camera: ['Mirrorless Camera', 'Cinema Mirrorless', 'APS-C Camera', 'Vlog & Creator Camera', 'DSLR Camera'],
+    lens: ['Standard Prime', 'Portrait Prime', 'Wide Prime', 'Cine Prime', 'Telephoto Zoom', 'Standard Zoom'],
+    studio: ['Strobes & Flash', 'Continuous Light', 'Modifiers & Shapers', 'Grip & Support', 'Backdrops & Surfaces'],
+    product_lab: ['Tripods & Support', 'Modifiers & Diffusers', 'Tabletop Backdrops', 'Staging, Grip & FX'],
+  };
+
+  const handleOpenEquipmentModal = (eq?: EquipmentItem) => {
+    if (eq) {
+      setEditingEquipment(eq);
+      setEquipmentForm({
+        section: eq.section,
+        name: eq.name,
+        brand: eq.brand || '',
+        model: eq.model || '',
+        category: eq.category || '',
+        badge: eq.badge || '',
+        quantity: eq.quantity || 1,
+        sortOrder: eq.sortOrder,
+      });
+    } else {
+      const defaultSection: EquipmentSection = equipmentSectionFilter === 'all' ? 'camera' : equipmentSectionFilter;
+      setEditingEquipment(null);
+      setEquipmentForm({
+        section: defaultSection,
+        name: '',
+        brand: defaultSection === 'camera' ? 'Sony' : defaultSection === 'lens' ? 'Nikkor Z' : defaultSection === 'studio' ? 'Godox' : 'Digitek',
+        model: '',
+        category: EQUIPMENT_CATEGORY_PRESETS[defaultSection][0],
+        badge: '',
+        quantity: 1,
+      });
+    }
+    setEquipmentModalOpen(true);
+  };
+
+  const handleSaveEquipment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload: Omit<EquipmentItem, 'id'> = {
+      ...equipmentForm,
+      name: equipmentForm.name.trim(),
+      brand: equipmentForm.brand.trim(),
+      model: equipmentForm.model?.trim() || '',
+      category: equipmentForm.category.trim(),
+      badge: equipmentForm.badge?.trim() || '',
+      quantity: Math.max(0, Number(equipmentForm.quantity) || 1),
+    };
+
+    try {
+      if (editingEquipment) {
+        await updateEquipment(editingEquipment.id, payload);
+        notify(`Updated "${payload.name}"`);
+      } else {
+        await addEquipment(payload);
+        notify(`Added equipment "${payload.name}"`);
+      }
+      setEquipmentModalOpen(false);
+      loadAllData();
+    } catch (err: any) {
+      notify(err.message || 'Save equipment failed', 'error');
+    }
+  };
+
+  const handleDeleteEquipment = async (eq: EquipmentItem) => {
+    if (!window.confirm(`Delete equipment "${eq.name}" (${eq.quantity} units)?`)) return;
+    try {
+      await deleteEquipment(eq.id);
+      notify(`Deleted equipment "${eq.name}"`);
+      loadAllData();
+    } catch (err: any) {
+      notify(err.message || 'Delete failed', 'error');
+    }
+  };
+
+  // --------------------------------------------------------------------------
   // 9. Gallery Handlers
   // --------------------------------------------------------------------------
   const handleSaveGallery = async (e: React.FormEvent) => {
@@ -1347,6 +1456,16 @@ export const AdminPage: React.FC = () => {
           >
             <Briefcase className="w-3.5 h-3.5" />
             <span>Careers ({jobs.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('equipments')}
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'equipments' ? 'bg-white text-black shadow-lg' : 'bg-neutral-900 text-neutral-400 hover:text-white'
+            }`}
+          >
+            <Camera className="w-3.5 h-3.5" />
+            <span>Equipments ({equipments.reduce((s, e) => s + e.quantity, 0)})</span>
           </button>
 
           <button
@@ -1920,6 +2039,136 @@ export const AdminPage: React.FC = () => {
         )}
 
         {/* --------------------------------------------------------------------
+            TAB: EQUIPMENTS & GEAR INVENTORY
+            -------------------------------------------------------------------- */}
+        {activeTab === 'equipments' && (() => {
+          const totalUnits = equipments.reduce((sum, e) => sum + e.quantity, 0);
+          const q = searchQuery.trim().toLowerCase();
+          const filteredEquipments = equipments.filter((eq) => {
+            if (equipmentSectionFilter !== 'all' && eq.section !== equipmentSectionFilter) return false;
+            if (!q) return true;
+            return (
+              eq.name.toLowerCase().includes(q) ||
+              eq.brand.toLowerCase().includes(q) ||
+              (eq.model || '').toLowerCase().includes(q) ||
+              eq.category.toLowerCase().includes(q) ||
+              (eq.badge || '').toLowerCase().includes(q)
+            );
+          });
+
+          const sectionTabs: { id: 'all' | EquipmentSection; label: string; count: number }[] = [
+            { id: 'all', label: 'All Gear', count: totalUnits },
+            { id: 'camera', label: 'Cameras', count: equipments.filter(e => e.section === 'camera').reduce((s, e) => s + e.quantity, 0) },
+            { id: 'lens', label: 'Lenses', count: equipments.filter(e => e.section === 'lens').reduce((s, e) => s + e.quantity, 0) },
+            { id: 'studio', label: 'Studio Lighting & Grip', count: equipments.filter(e => e.section === 'studio').reduce((s, e) => s + e.quantity, 0) },
+            { id: 'product_lab', label: 'Product Lab & FX', count: equipments.filter(e => e.section === 'product_lab').reduce((s, e) => s + e.quantity, 0) },
+          ];
+
+          return (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-xl font-bold">Studio Equipments &amp; Gear Fleet</h2>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Manage cameras, lenses, studio strobes, and product lab assets displayed on the Facilities page ({totalUnits} total units across {equipments.length} entries).
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleOpenEquipmentModal()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black font-extrabold text-xs uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer shadow-lg shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Equipment</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {sectionTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setEquipmentSectionFilter(tab.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                        equipmentSectionFilter === tab.id
+                          ? 'bg-amber-400 text-black font-bold shadow-sm'
+                          : 'bg-neutral-900 text-neutral-300 border border-neutral-800 hover:border-neutral-600'
+                      }`}
+                    >
+                      {tab.label} ({tab.count})
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative w-full lg:w-72">
+                  <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search camera, lens, brand..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-xs text-white focus:outline-none focus:border-neutral-600"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredEquipments.map((eq) => (
+                  <div key={eq.id} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4 flex flex-col justify-between space-y-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold uppercase">
+                          {EQUIPMENT_SECTION_LABELS[eq.section]}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-lg bg-neutral-900 border border-neutral-800 text-white font-mono text-xs font-black">
+                          x{eq.quantity}
+                        </span>
+                      </div>
+
+                      <h3 className="text-sm font-bold text-white leading-snug">{eq.name}</h3>
+
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-neutral-400">
+                        {eq.brand && (
+                          <span className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-200">
+                            {eq.brand}
+                          </span>
+                        )}
+                        {eq.category && (
+                          <span className="text-neutral-400">{eq.category}</span>
+                        )}
+                      </div>
+
+                      {(eq.model || eq.badge) && (
+                        <div className="text-[11px] text-neutral-400 font-mono truncate">
+                          {eq.model || eq.badge}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-2.5 border-t border-neutral-800 flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => handleOpenEquipmentModal(eq)}
+                        className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                        title="Edit Equipment"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteEquipment(eq)}
+                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        title="Delete Equipment"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* --------------------------------------------------------------------
             TAB: CAMPUS GALLERY
             -------------------------------------------------------------------- */}
         {activeTab === 'gallery' && (
@@ -2024,7 +2273,7 @@ export const AdminPage: React.FC = () => {
                     <span>Import All Existing Academy Records to Supabase</span>
                   </h3>
                   <p className="text-xs text-neutral-400 mt-1">
-                    Synchronize all 10 courses, 8 mentors, blogs, campaigns, careers, 17 holographic student cards, and 54 flyers into Supabase in 1 click.
+                    Synchronize all 10 courses, 8 mentors, blogs, campaigns, careers, equipments, 17 holographic student cards, and 54 flyers into Supabase in 1 click.
                   </p>
                 </div>
                 <button
@@ -2034,7 +2283,7 @@ export const AdminPage: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-amber-300 transition-colors shadow-lg cursor-pointer flex items-center gap-2 shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${seeding ? 'animate-spin' : ''}`} />
-                  <span>{seeding ? 'Syncing...' : 'Sync All 10 Sections'}</span>
+                  <span>{seeding ? 'Syncing...' : 'Sync All 11 Sections'}</span>
                 </button>
               </div>
             </div>
@@ -2145,23 +2394,46 @@ ALTER TABLE public.job_openings ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read programs" ON public.programs;
 DROP POLICY IF EXISTS "Admin write programs" ON public.programs;
+DROP POLICY IF EXISTS "Allow all programs" ON public.programs;
 CREATE POLICY "Allow all programs" ON public.programs FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read faculty_mentors" ON public.faculty_mentors;
 DROP POLICY IF EXISTS "Admin write faculty_mentors" ON public.faculty_mentors;
+DROP POLICY IF EXISTS "Allow all faculty_mentors" ON public.faculty_mentors;
 CREATE POLICY "Allow all faculty_mentors" ON public.faculty_mentors FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read blog_posts" ON public.blog_posts;
 DROP POLICY IF EXISTS "Admin write blog_posts" ON public.blog_posts;
+DROP POLICY IF EXISTS "Allow all blog_posts" ON public.blog_posts;
 CREATE POLICY "Allow all blog_posts" ON public.blog_posts FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read campaigns" ON public.campaigns;
 DROP POLICY IF EXISTS "Admin write campaigns" ON public.campaigns;
+DROP POLICY IF EXISTS "Allow all campaigns" ON public.campaigns;
 CREATE POLICY "Allow all campaigns" ON public.campaigns FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public read job_openings" ON public.job_openings;
 DROP POLICY IF EXISTS "Admin write job_openings" ON public.job_openings;
+DROP POLICY IF EXISTS "Allow all job_openings" ON public.job_openings;
 CREATE POLICY "Allow all job_openings" ON public.job_openings FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS public.equipments (
+  id TEXT PRIMARY KEY,
+  section TEXT NOT NULL CHECK (section IN ('camera', 'lens', 'studio', 'product_lab')),
+  name TEXT NOT NULL,
+  brand TEXT NOT NULL DEFAULT '',
+  model TEXT,
+  category TEXT NOT NULL DEFAULT '',
+  badge TEXT,
+  quantity INT NOT NULL DEFAULT 1,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.equipments ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all equipments" ON public.equipments;
+CREATE POLICY "Allow all equipments" ON public.equipments FOR ALL USING (true) WITH CHECK (true);
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
@@ -2938,6 +3210,167 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
                 </button>
               </div>
             </form>
+      </AdminModal>
+
+      {/* ======================================================================
+          MODAL: ADD / EDIT EQUIPMENT
+          ====================================================================== */}
+      <AdminModal
+        isOpen={equipmentModalOpen}
+        onClose={() => setEquipmentModalOpen(false)}
+        maxWidth="max-w-lg"
+        compactHeader
+        title={
+          <h2 className="text-lg font-black uppercase">
+            {editingEquipment ? 'Edit Equipment' : 'Add Equipment / Gear'}
+          </h2>
+        }
+      >
+        <form onSubmit={handleSaveEquipment} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Gear Section *</label>
+              <select
+                value={equipmentForm.section}
+                onChange={(e) => {
+                  const nextSection = e.target.value as EquipmentSection;
+                  setEquipmentForm({
+                    ...equipmentForm,
+                    section: nextSection,
+                    category: EQUIPMENT_CATEGORY_PRESETS[nextSection][0] || equipmentForm.category,
+                  });
+                }}
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              >
+                <option value="camera">01 · Camera Bodies</option>
+                <option value="lens">02 · Prime &amp; Zoom Lenses</option>
+                <option value="studio">03 · Studio Lighting &amp; Grip</option>
+                <option value="product_lab">04 · Product Lab &amp; FX Staging</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Quantity (Units) *</label>
+              <input
+                type="number"
+                required
+                min={0}
+                value={equipmentForm.quantity}
+                onChange={(e) => setEquipmentForm({ ...equipmentForm, quantity: Math.max(0, parseInt(e.target.value, 10) || 0) })}
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white font-mono"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Equipment / Asset Name *</label>
+            <input
+              type="text"
+              required
+              value={equipmentForm.name}
+              onChange={(e) => setEquipmentForm({ ...equipmentForm, name: e.target.value })}
+              placeholder="e.g. Sony FX3 Cinema Line or Pocket Location Strobe"
+              className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Brand / Mount</label>
+              <input
+                type="text"
+                list="equipment-brands-list"
+                value={equipmentForm.brand}
+                onChange={(e) => setEquipmentForm({ ...equipmentForm, brand: e.target.value })}
+                placeholder="e.g. Sony, Nikon, Godox, RED..."
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+              <datalist id="equipment-brands-list">
+                {Array.from(
+                  new Set([
+                    'Sony',
+                    'Nikon',
+                    'Canon',
+                    'Nikkor Z',
+                    'Sony / E-Mount',
+                    'E-Mount',
+                    'Godox',
+                    'Manfrotto',
+                    'Digitek',
+                    'Kodak',
+                    'Jenie',
+                    ...equipments.map(e => e.brand).filter(Boolean),
+                  ])
+                ).map(b => (
+                  <option key={b} value={b} />
+                ))}
+              </datalist>
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Category *</label>
+              <input
+                type="text"
+                required
+                list="equipment-categories-list"
+                value={equipmentForm.category}
+                onChange={(e) => setEquipmentForm({ ...equipmentForm, category: e.target.value })}
+                placeholder="Pick preset or type custom category"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+              <datalist id="equipment-categories-list">
+                {Array.from(
+                  new Set([
+                    ...EQUIPMENT_CATEGORY_PRESETS[equipmentForm.section],
+                    ...equipments.filter(e => e.section === equipmentForm.section).map(e => e.category).filter(Boolean),
+                  ])
+                ).map(c => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Model Spec (Studio / Lab)</label>
+              <input
+                type="text"
+                value={equipmentForm.model || ''}
+                onChange={(e) => setEquipmentForm({ ...equipmentForm, model: e.target.value })}
+                placeholder="e.g. AD 200 PRO, BLP Gobo"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Highlight Tag (Camera / Lens)</label>
+              <input
+                type="text"
+                value={equipmentForm.badge || ''}
+                onChange={(e) => setEquipmentForm({ ...equipmentForm, badge: e.target.value })}
+                placeholder="e.g. Full-Frame 4K Cinema"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div className="pt-3 flex justify-end gap-2 border-t border-neutral-800">
+            <button
+              type="button"
+              onClick={() => setEquipmentModalOpen(false)}
+              className="px-4 py-2 rounded-xl bg-neutral-900 text-xs text-neutral-300 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-white text-black font-extrabold text-xs uppercase cursor-pointer"
+            >
+              {editingEquipment ? 'Save Changes' : 'Add Equipment'}
+            </button>
+          </div>
+        </form>
       </AdminModal>
 
       {/* ======================================================================

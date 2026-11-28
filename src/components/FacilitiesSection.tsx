@@ -1364,7 +1364,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
               className="btn ghost !h-12 !px-8 text-xs font-bold uppercase tracking-wider !border-black !text-black hover:!bg-black hover:!text-white rounded-full transition-all flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Enrol for 2026 Batch</span>
+              <span>Enrol for 2027 Batch</span>
             </button>
           </div>
         </section>

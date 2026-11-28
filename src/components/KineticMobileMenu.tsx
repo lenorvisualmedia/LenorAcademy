@@ -110,7 +110,7 @@ export const KineticMobileMenu: React.FC<KineticMobileMenuProps> = ({
                 className="w-full h-11 rounded-full bg-white text-black font-black text-xs tracking-wider uppercase flex items-center justify-center gap-2 hover:bg-neutral-200 transition-all shadow-lg active:scale-[0.98] cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-black" />
-                <span>Enrol In Programme (2026 Batch)</span>
+                <span>Enrol In Programme (2027 Batch)</span>
               </button>
 
               {onOpenBrochure && (

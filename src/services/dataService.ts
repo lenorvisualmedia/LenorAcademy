@@ -10,6 +10,7 @@ import {
   CAMPAIGNS_DATA,
   JOB_OPENINGS,
   INITIAL_EQUIPMENTS,
+  FAQS,
   PlacedStudent, 
   EventItem, 
   PastEventGalleryItem, 
@@ -20,7 +21,8 @@ import {
   CampaignItem,
   JobOpening,
   EquipmentItem,
-  EquipmentSection
+  EquipmentSection,
+  FAQItem
 } from '../data/academyData';
 import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
 
@@ -1535,7 +1537,96 @@ export const deleteEquipment = async (id: string): Promise<void> => {
 };
 
 // ============================================================================
-// 13. INITIAL DATABASE SEED HELPER (ALL 11 ENTITIES)
+// 13. FAQs (FREQUENTLY ASKED QUESTIONS)
+// ============================================================================
+
+export interface FaqRow {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  sort_order?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+const mapRowToFaq = (row: FaqRow): FAQItem => ({
+  id: row.id,
+  question: row.question,
+  answer: row.answer,
+  category: row.category || 'Courses & Eligibility',
+  sortOrder: row.sort_order ?? 0,
+});
+
+const mapFaqToRow = (faq: FAQItem, sortOrder: number = 0): FaqRow => ({
+  id: faq.id,
+  question: faq.question,
+  answer: faq.answer,
+  category: faq.category || 'Courses & Eligibility',
+  sort_order: faq.sortOrder ?? sortOrder,
+});
+
+export const fetchFaqs = async (): Promise<FAQItem[]> => {
+  if (!isSupabaseConfigured()) return FAQS;
+
+  try {
+    const { data, error } = await supabase
+      .from('faqs')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error || !data || data.length === 0) return FAQS;
+    return (data as FaqRow[]).map(mapRowToFaq);
+  } catch (err) {
+    console.warn('[dataService] fetchFaqs exception:', err);
+    return FAQS;
+  }
+};
+
+const buildDefaultFaqRows = () => FAQS.map((f, i) => mapFaqToRow(f, i));
+
+export const addFaq = async (faq: Omit<FAQItem, 'id'> & { id?: string }): Promise<FAQItem> => {
+  const newFaq: FAQItem = {
+    ...faq,
+    id: faq.id || `faq-${Date.now().toString().slice(-6)}`,
+  };
+
+  if (!isSupabaseConfigured()) return newFaq;
+
+  await ensureTableSeeded('faqs', buildDefaultFaqRows);
+
+  const row = mapFaqToRow(newFaq, FAQS.length + 1);
+  const { data, error } = await supabase.from('faqs').insert([row]).select().single();
+  if (error) throw new Error(error.message);
+  return mapRowToFaq(data as FaqRow);
+};
+
+export const updateFaq = async (id: string, updates: Partial<FAQItem>): Promise<FAQItem> => {
+  if (!isSupabaseConfigured()) throw new Error('Supabase not configured.');
+
+  await ensureTableSeeded('faqs', buildDefaultFaqRows);
+
+  const payload: Partial<FaqRow> = {};
+  if (updates.question !== undefined) payload.question = updates.question;
+  if (updates.answer !== undefined) payload.answer = updates.answer;
+  if (updates.category !== undefined) payload.category = updates.category;
+  if (updates.sortOrder !== undefined) payload.sort_order = updates.sortOrder;
+
+  const { data, error } = await supabase.from('faqs').update(payload).eq('id', id).select().single();
+  if (error) throw new Error(error.message);
+  return mapRowToFaq(data as FaqRow);
+};
+
+export const deleteFaq = async (id: string): Promise<void> => {
+  if (!isSupabaseConfigured()) return;
+  await ensureTableSeeded('faqs', buildDefaultFaqRows);
+  const { error } = await supabase.from('faqs').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+};
+
+// ============================================================================
+// 14. INITIAL DATABASE SEED HELPER (ALL 12 ENTITIES)
 // ============================================================================
 
 export const seedInitialDataToSupabase = async (): Promise<{
@@ -1550,6 +1641,7 @@ export const seedInitialDataToSupabase = async (): Promise<{
   campaigns: number;
   jobs: number;
   equipments: number;
+  faqs: number;
 }> => {
   if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
 
@@ -1629,6 +1721,11 @@ export const seedInitialDataToSupabase = async (): Promise<{
   const { error: eqErr } = await supabase.from('equipments').upsert(equipmentRows, { onConflict: 'id' });
   if (eqErr) console.warn('Equipments seed warning:', eqErr.message);
 
+  // 12. FAQs
+  const faqRows = FAQS.map((f, i) => mapFaqToRow(f, i));
+  const { error: fqErr } = await supabase.from('faqs').upsert(faqRows, { onConflict: 'id' });
+  if (fqErr) console.warn('FAQs seed warning:', fqErr.message);
+
   return {
     students: studentRows.length,
     events: eventRows.length,
@@ -1641,5 +1738,6 @@ export const seedInitialDataToSupabase = async (): Promise<{
     campaigns: campaignRows.length,
     jobs: jobRows.length,
     equipments: equipmentRows.length,
+    faqs: faqRows.length,
   };
 };

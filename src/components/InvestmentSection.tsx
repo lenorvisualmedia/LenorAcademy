@@ -242,7 +242,7 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
                       isSelected ? '!bg-white !text-black shadow-[0_4px_20px_rgba(255,255,255,0.35)] scale-[1.02]' : ''
                     }`}
                   >
-                    Enrol Now · 2026 Batch
+                    Enrol Now · 2027 Batch
                   </PillButton>
                   <PillButton
                     variant="ghost"

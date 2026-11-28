@@ -30,7 +30,8 @@ import {
   Briefcase,
   Compass,
   Award,
-  Camera
+  Camera,
+  HelpCircle
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -76,6 +77,10 @@ import {
   addEquipment,
   updateEquipment,
   deleteEquipment,
+  fetchFaqs,
+  addFaq,
+  updateFaq,
+  deleteFaq,
   uploadMediaFile,
   seedInitialDataToSupabase
 } from '../services/dataService';
@@ -90,7 +95,8 @@ import {
   CampaignItem,
   JobOpening,
   EquipmentItem,
-  EquipmentSection
+  EquipmentSection,
+  FAQItem
 } from '../data/academyData';
 import { PlacementPoster } from '../data/placementPostersData';
 import { StudentHoloCard } from '../components/StudentHoloCard';
@@ -107,6 +113,7 @@ type AdminTab =
   | 'campaigns' 
   | 'jobs' 
   | 'equipments'
+  | 'faqs'
   | 'gallery' 
   | 'posters' 
   | 'setup';
@@ -203,6 +210,8 @@ export const AdminPage: React.FC = () => {
   const [posters, setPosters] = useState<PlacementPoster[]>([]);
   const [equipments, setEquipments] = useState<EquipmentItem[]>([]);
   const [equipmentSectionFilter, setEquipmentSectionFilter] = useState<'all' | EquipmentSection>('all');
+  const [faqs, setFaqs] = useState<FAQItem[]>([]);
+  const [faqCategoryFilter, setFaqCategoryFilter] = useState<string>('All');
 
   const [loadingData, setLoadingData] = useState(false);
   const [operationMsg, setOperationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -281,7 +290,7 @@ export const AdminPage: React.FC = () => {
     brand: '',
     title: '',
     category: 'Workshops',
-    date: 'Upcoming Batch 2026',
+    date: 'Upcoming Batch 2027',
     time: '10:00 AM – 04:00 PM',
     venue: 'Makkaraparamba Main Campus',
     description: '',
@@ -319,7 +328,7 @@ export const AdminPage: React.FC = () => {
     title: '',
     category: 'Photography',
     readTime: '4 min read',
-    date: 'Nov 2026',
+    date: 'Nov 2027',
     summary: '',
     author: 'Lenor Faculty',
     authorRole: 'Senior Department Head',
@@ -336,7 +345,7 @@ export const AdminPage: React.FC = () => {
   const [campaignForm, setCampaignForm] = useState<Omit<CampaignItem, 'id'>>({
     title: '',
     description: '',
-    date: 'Dec 2026',
+    date: 'Dec 2027',
     badge: 'Upcoming',
     status: 'Upcoming',
     buttonText: 'Learn More',
@@ -395,6 +404,15 @@ export const AdminPage: React.FC = () => {
     quantity: 1,
   });
 
+  // 12. FAQ Modal
+  const [faqModalOpen, setFaqModalOpen] = useState(false);
+  const [editingFaq, setEditingFaq] = useState<FAQItem | null>(null);
+  const [faqForm, setFaqForm] = useState<Omit<FAQItem, 'id'>>({
+    question: '',
+    answer: '',
+    category: 'Courses & Eligibility',
+  });
+
   // --------------------------------------------------------------------------
   // Auth listener
   // --------------------------------------------------------------------------
@@ -418,7 +436,7 @@ export const AdminPage: React.FC = () => {
   const loadAllData = async () => {
     setLoadingData(true);
     try {
-      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq] = await Promise.all([
+      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq, fq] = await Promise.all([
         fetchPlacedStudents(),
         fetchEvents(),
         fetchSuccessStories(),
@@ -430,6 +448,7 @@ export const AdminPage: React.FC = () => {
         fetchCampaigns(),
         fetchJobOpenings(),
         fetchEquipments(),
+        fetchFaqs(),
       ]);
       setStudents(st);
       setEvents(ev);
@@ -442,6 +461,7 @@ export const AdminPage: React.FC = () => {
       setCampaigns(ca);
       setJobs(jo);
       setEquipments(eq);
+      setFaqs(fq);
     } catch (err: any) {
       console.error(err);
     } finally {
@@ -485,11 +505,11 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleSeedData = async () => {
-    if (!window.confirm('Import all initial academy data (10 courses, 8 mentors, blogs, campaigns, jobs, students, equipments) into Supabase?')) return;
+    if (!window.confirm('Import all initial academy data (10 courses, 8 mentors, blogs, campaigns, jobs, equipments, FAQs, students) into Supabase?')) return;
     setSeeding(true);
     try {
       const counts = await seedInitialDataToSupabase();
-      notify(`Successfully imported: ${counts.programs} courses, ${counts.mentors} mentors, ${counts.blogs} blogs, ${counts.campaigns} campaigns, ${counts.jobs} jobs, ${counts.equipments} equipments, ${counts.students} students!`);
+      notify(`Successfully imported: ${counts.programs} courses, ${counts.mentors} mentors, ${counts.blogs} blogs, ${counts.campaigns} campaigns, ${counts.jobs} jobs, ${counts.equipments} equipments, ${counts.faqs} FAQs, ${counts.students} students!`);
       loadAllData();
     } catch (err: any) {
       notify(err.message || 'Import failed', 'error');
@@ -748,7 +768,7 @@ export const AdminPage: React.FC = () => {
         brand: '',
         title: '',
         category: 'Workshops',
-        date: 'Upcoming Batch 2026',
+        date: 'Upcoming Batch 2027',
         time: '10:00 AM – 04:00 PM',
         venue: 'Makkaraparamba Main Campus',
         description: '',
@@ -861,7 +881,7 @@ export const AdminPage: React.FC = () => {
         title: '',
         category: 'Photography',
         readTime: '4 min read',
-        date: 'Nov 2026',
+        date: 'Nov 2027',
         summary: '',
         author: 'Faculty Team',
         authorRole: 'Lenor Academy Faculty',
@@ -925,7 +945,7 @@ export const AdminPage: React.FC = () => {
       setCampaignForm({
         title: '',
         description: '',
-        date: 'Dec 2026',
+        date: 'Dec 2027',
         badge: 'Upcoming',
         status: 'Upcoming',
         buttonText: 'Learn More',
@@ -1102,6 +1122,74 @@ export const AdminPage: React.FC = () => {
     try {
       await deleteEquipment(eq.id);
       notify(`Deleted equipment "${eq.name}"`);
+      loadAllData();
+    } catch (err: any) {
+      notify(err.message || 'Delete failed', 'error');
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 8c. FAQs Handlers
+  // --------------------------------------------------------------------------
+  const FAQ_CATEGORY_PRESETS = [
+    'Campuses & Travel',
+    'Equipment & Labs',
+    'Courses & Eligibility',
+    'Placement & Career',
+    'Fees & EMI',
+    'Hostel & Food',
+  ];
+
+  const handleOpenFaqModal = (faq?: FAQItem) => {
+    if (faq) {
+      setEditingFaq(faq);
+      setFaqForm({
+        question: faq.question,
+        answer: faq.answer,
+        category: faq.category || 'Courses & Eligibility',
+        sortOrder: faq.sortOrder,
+      });
+    } else {
+      setEditingFaq(null);
+      setFaqForm({
+        question: '',
+        answer: '',
+        category: faqCategoryFilter === 'All' ? 'Courses & Eligibility' : faqCategoryFilter,
+      });
+    }
+    setFaqModalOpen(true);
+  };
+
+  const handleSaveFaq = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload: Omit<FAQItem, 'id'> = {
+      ...faqForm,
+      question: faqForm.question.trim(),
+      answer: faqForm.answer.trim(),
+      category: faqForm.category.trim() || 'Courses & Eligibility',
+    };
+
+    try {
+      if (editingFaq) {
+        await updateFaq(editingFaq.id, payload);
+        notify(`Updated FAQ "${payload.question.slice(0, 40)}..."`);
+      } else {
+        await addFaq(payload);
+        notify(`Added FAQ "${payload.question.slice(0, 40)}..."`);
+      }
+      setFaqModalOpen(false);
+      loadAllData();
+    } catch (err: any) {
+      notify(err.message || 'Save FAQ failed', 'error');
+    }
+  };
+
+  const handleDeleteFaq = async (faq: FAQItem) => {
+    if (!canDelete) return;
+    if (!window.confirm(`Delete FAQ "${faq.question}"?`)) return;
+    try {
+      await deleteFaq(faq.id);
+      notify('Deleted FAQ');
       loadAllData();
     } catch (err: any) {
       notify(err.message || 'Delete failed', 'error');
@@ -1474,6 +1562,16 @@ export const AdminPage: React.FC = () => {
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Equipments ({equipments.reduce((s, e) => s + e.quantity, 0)})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('faqs')}
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'faqs' ? 'bg-white text-black shadow-lg' : 'bg-neutral-900 text-neutral-400 hover:text-white'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>FAQs ({faqs.length})</span>
           </button>
 
           <button
@@ -2197,6 +2295,109 @@ export const AdminPage: React.FC = () => {
         })()}
 
         {/* --------------------------------------------------------------------
+            TAB: FAQs (FREQUENTLY ASKED QUESTIONS)
+            -------------------------------------------------------------------- */}
+        {activeTab === 'faqs' && (() => {
+          const allFaqCats = ['All', ...Array.from(new Set([...FAQ_CATEGORY_PRESETS, ...faqs.map(f => f.category).filter(Boolean)]))];
+          const q = searchQuery.trim().toLowerCase();
+          const filteredFaqs = faqs.filter((faq) => {
+            if (faqCategoryFilter !== 'All' && faq.category !== faqCategoryFilter) return false;
+            if (!q) return true;
+            return (
+              faq.question.toLowerCase().includes(q) ||
+              faq.answer.toLowerCase().includes(q) ||
+              faq.category.toLowerCase().includes(q)
+            );
+          });
+
+          return (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-xl font-bold">Frequently Asked Questions (FAQs)</h2>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Manage official academy answers on campuses, equipment, fees, EMI, hostel, and placements ({faqs.length} items).
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleOpenFaqModal()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black font-extrabold text-xs uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer shadow-lg shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add FAQ</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {allFaqCats.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setFaqCategoryFilter(cat)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                        faqCategoryFilter === cat
+                          ? 'bg-amber-400 text-black font-bold shadow-sm'
+                          : 'bg-neutral-900 text-neutral-300 border border-neutral-800 hover:border-neutral-600'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative w-full lg:w-72">
+                  <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search questions or answers..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-xs text-white focus:outline-none focus:border-neutral-600"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredFaqs.map((faq) => (
+                  <div key={faq.id} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-5 flex flex-col justify-between space-y-3">
+                    <div className="space-y-2">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold uppercase">
+                        {faq.category}
+                      </span>
+                      <h3 className="text-sm font-bold text-white leading-snug">{faq.question}</h3>
+                      <p className="text-xs text-neutral-400 leading-relaxed line-clamp-4">{faq.answer}</p>
+                    </div>
+
+                    <div className="pt-3 border-t border-neutral-800 flex items-center justify-between">
+                      <span className="text-[10px] font-mono text-neutral-500">{faq.id}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleOpenFaqModal(faq)}
+                          className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                          title="Edit FAQ"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDeleteFaq(faq)}
+                            className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                            title="Delete FAQ"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* --------------------------------------------------------------------
             TAB: CAMPUS GALLERY
             -------------------------------------------------------------------- */}
         {activeTab === 'gallery' && (
@@ -2305,7 +2506,7 @@ export const AdminPage: React.FC = () => {
                     <span>Import All Existing Academy Records to Supabase</span>
                   </h3>
                   <p className="text-xs text-neutral-400 mt-1">
-                    Synchronize all 10 courses, 8 mentors, blogs, campaigns, careers, equipments, 17 holographic student cards, and 54 flyers into Supabase in 1 click.
+                    Synchronize all 10 courses, 8 mentors, blogs, campaigns, careers, equipments, FAQs, 17 holographic student cards, and 54 flyers into Supabase in 1 click.
                   </p>
                 </div>
                 <button
@@ -2315,7 +2516,7 @@ export const AdminPage: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-amber-300 transition-colors shadow-lg cursor-pointer flex items-center gap-2 shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${seeding ? 'animate-spin' : ''}`} />
-                  <span>{seeding ? 'Syncing...' : 'Sync All 11 Sections'}</span>
+                  <span>{seeding ? 'Syncing...' : 'Sync All 12 Sections'}</span>
                 </button>
               </div>
             </div>
@@ -2466,6 +2667,20 @@ CREATE TABLE IF NOT EXISTS public.equipments (
 ALTER TABLE public.equipments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all equipments" ON public.equipments;
 CREATE POLICY "Allow all equipments" ON public.equipments FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS public.faqs (
+  id TEXT PRIMARY KEY,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Courses & Eligibility',
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all faqs" ON public.faqs;
+CREATE POLICY "Allow all faqs" ON public.faqs FOR ALL USING (true) WITH CHECK (true);
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
@@ -2882,7 +3097,7 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
                     required
                     value={blogForm.date}
                     onChange={(e) => setBlogForm({ ...blogForm, date: e.target.value })}
-                    placeholder="e.g. Nov 24, 2026"
+                    placeholder="e.g. Nov 24, 2027"
                     className="w-full px-3.5 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
                   />
                 </div>
@@ -3052,7 +3267,7 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
                     required
                     value={campaignForm.date}
                     onChange={(e) => setCampaignForm({ ...campaignForm, date: e.target.value })}
-                    placeholder="e.g. 12 Nov 2026 / 2025"
+                    placeholder="e.g. 12 Nov 2027 / 2025"
                     className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
                   />
                 </div>
@@ -3406,6 +3621,81 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
       </AdminModal>
 
       {/* ======================================================================
+          MODAL: ADD / EDIT FAQ
+          ====================================================================== */}
+      <AdminModal
+        isOpen={faqModalOpen}
+        onClose={() => setFaqModalOpen(false)}
+        maxWidth="max-w-lg"
+        compactHeader
+        title={
+          <h2 className="text-lg font-black uppercase">
+            {editingFaq ? 'Edit FAQ' : 'Add New FAQ'}
+          </h2>
+        }
+      >
+        <form onSubmit={handleSaveFaq} className="space-y-3">
+          <div>
+            <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Category *</label>
+            <input
+              type="text"
+              required
+              list="faq-categories-list"
+              value={faqForm.category}
+              onChange={(e) => setFaqForm({ ...faqForm, category: e.target.value })}
+              placeholder="Pick category or type a custom one"
+              className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+            />
+            <datalist id="faq-categories-list">
+              {Array.from(new Set([...FAQ_CATEGORY_PRESETS, ...faqs.map(f => f.category).filter(Boolean)])).map(cat => (
+                <option key={cat} value={cat} />
+              ))}
+            </datalist>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Question *</label>
+            <input
+              type="text"
+              required
+              value={faqForm.question}
+              onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })}
+              placeholder="e.g. What are the hostel facilities and fees?"
+              className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Answer *</label>
+            <textarea
+              required
+              rows={5}
+              value={faqForm.answer}
+              onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })}
+              placeholder="Write a clear, detailed answer..."
+              className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white leading-relaxed"
+            />
+          </div>
+
+          <div className="pt-3 flex justify-end gap-2 border-t border-neutral-800">
+            <button
+              type="button"
+              onClick={() => setFaqModalOpen(false)}
+              className="px-4 py-2 rounded-xl bg-neutral-900 text-xs text-neutral-300 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-white text-black font-extrabold text-xs uppercase cursor-pointer"
+            >
+              {editingFaq ? 'Save Changes' : 'Add FAQ'}
+            </button>
+          </div>
+        </form>
+      </AdminModal>
+
+      {/* ======================================================================
           MODAL: ADD / EDIT PLACED STUDENT CARD
           ====================================================================== */}
       <AdminModal
@@ -3668,7 +3958,7 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
                     required
                     value={eventForm.date}
                     onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
-                    placeholder="e.g. Nov 28, 2026"
+                    placeholder="e.g. Nov 28, 2027"
                     className="w-full px-3.5 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
                   />
                 </div>

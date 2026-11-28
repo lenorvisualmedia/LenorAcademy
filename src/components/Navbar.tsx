@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sparkles, Home, Camera, Award, LayoutGrid } from 'lucide-react';
 import { ACADEMY_INFO } from '../data/academyData';
 import { PillNav } from './PillNav';
 import { PillButton } from './PillButton';
@@ -187,32 +188,107 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) =
               </button>
             </div>
 
-            {/* Mobile menu button — appears after hero scroll animation */}
+            {/* Mobile top-right Menu pill — labeled so it is never missed */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className={`lg:hidden p-2 text-white hover:text-neutral-300 transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 cursor-pointer ${
+              className={`lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-white hover:bg-white/20 transition-all duration-300 focus:outline-none active:scale-95 cursor-pointer ${
                 showNav || mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
-              <div className="relative w-6 h-6 flex items-center justify-center">
-                <Menu
-                  className={`w-6 h-6 absolute transition-all duration-300 ease-out ${
-                    mobileMenuOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
-                  }`}
-                />
-                <X
-                  className={`w-6 h-6 absolute transition-all duration-300 ease-out ${
-                    mobileMenuOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
-                  }`}
-                />
-              </div>
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <span className="text-[11px] font-extrabold uppercase tracking-wider">
+                {mobileMenuOpen ? 'Close' : 'Menu'}
+              </span>
             </button>
           </>
         )}
       </div>
+
+      {/* Floating Bottom App-Style Dock for Mobile */}
+      {!isAdminPage && typeof document !== 'undefined' && createPortal(
+        <nav
+          aria-label="Mobile quick navigation"
+          className={`lg:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 pointer-events-none transition-all duration-500 ${
+            isNavVisible
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-8'
+          }`}
+        >
+          <div className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-neutral-950/95 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.75)] px-2 py-1.5 grid grid-cols-5 items-center gap-1">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ${
+                location.pathname === '/' && !mobileMenuOpen
+                  ? 'text-white bg-white/10 font-bold'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Home className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5 tracking-tight">Home</span>
+            </Link>
+
+            <Link
+              to="/facilities"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ${
+                location.pathname === '/facilities' && !mobileMenuOpen
+                  ? 'text-white bg-white/10 font-bold'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Camera className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5 tracking-tight">Gear</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenEnrol();
+              }}
+              className="flex flex-col items-center justify-center py-1.5 rounded-xl bg-white text-black font-black shadow-md active:scale-95 transition-transform cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-black" />
+              <span className="text-[10px] mt-0.5 uppercase tracking-wider">Enrol</span>
+            </button>
+
+            <Link
+              to="/placement"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ${
+                location.pathname === '/placement' && !mobileMenuOpen
+                  ? 'text-white bg-white/10 font-bold'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Award className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5 tracking-tight">Placed</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
+                mobileMenuOpen
+                  ? 'text-amber-300 bg-amber-500/15 font-bold'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+              aria-label="Open all pages menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
+              <span className="text-[10px] mt-0.5 tracking-tight">
+                {mobileMenuOpen ? 'Close' : 'More'}
+              </span>
+            </button>
+          </div>
+        </nav>,
+        document.body
+      )}
 
       {/* Kinetic Full-Screen Animated Mobile Navigation Drawer */}
       {!isAdminPage && (

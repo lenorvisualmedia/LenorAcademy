@@ -62,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 className="btn ghost !h-9 !px-4 text-[11px] tracking-wider"
               >
                 <Download className="w-3.5 h-3.5 mr-1" />
-                Brochure 2026
+                Brochure 2027
               </button>
               <button
                 onClick={onOpenEnrol}
@@ -141,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
               </li>
               <li>
                 <Link to="/campaigns" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Admissions 2026
+                  Admissions 2027
                 </Link>
               </li>
             </ul>

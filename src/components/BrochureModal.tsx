@@ -50,7 +50,7 @@ export const BrochureModal: React.FC<BrochureModalProps> = ({ isOpen, onClose })
           </div>
           <div>
             <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">Official Curriculum</div>
-            <h3 className="h1 text-xl sm:text-2xl font-black text-black">Brochure 2026</h3>
+            <h3 className="h1 text-xl sm:text-2xl font-black text-black">Brochure 2027</h3>
           </div>
         </div>
 
@@ -62,11 +62,11 @@ export const BrochureModal: React.FC<BrochureModalProps> = ({ isOpen, onClose })
         <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 mb-4 flex items-center justify-between gap-3">
           <div>
             <div className="font-bold text-black text-xs">PDF Prospectus (English &amp; Malayalam)</div>
-            <div className="text-[10px] text-neutral-500 mt-0.5">Updated with 2026 course fees</div>
+            <div className="text-[10px] text-neutral-500 mt-0.5">Updated with 2027 course fees</div>
           </div>
           <a
             href={ACADEMY_INFO.brochurePath || "/Lenor_Academy_Brochure_2026.pdf"}
-            download="Lenor_Academy_Brochure_2026.pdf"
+            download="Lenor_Academy_Brochure_2027.pdf"
             className="btn btn-dark !h-9 !px-4 text-xs font-extrabold !bg-black !text-white hover:!bg-neutral-800 shrink-0 flex items-center gap-1.5 shadow-sm"
           >
             <Download className="w-3.5 h-3.5 !text-white" />

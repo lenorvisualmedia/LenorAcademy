@@ -146,6 +146,21 @@ ALTER TABLE public.equipments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all equipments" ON public.equipments;
 CREATE POLICY "Allow all equipments" ON public.equipments FOR ALL USING (true) WITH CHECK (true);
 
+-- 12. FAQs (FREQUENTLY ASKED QUESTIONS)
+CREATE TABLE IF NOT EXISTS public.faqs (
+  id TEXT PRIMARY KEY,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Courses & Eligibility',
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all faqs" ON public.faqs;
+CREATE POLICY "Allow all faqs" ON public.faqs FOR ALL USING (true) WITH CHECK (true);
+
 -- ==============================================================================
 -- GRANTS & PERMISSIONS
 -- ==============================================================================

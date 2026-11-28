@@ -10,7 +10,8 @@ import {
   fetchBlogPosts,
   fetchCampaigns,
   fetchJobOpenings,
-  fetchEquipments
+  fetchEquipments,
+  fetchFaqs
 } from '../services/dataService';
 import { 
   PLACED_STUDENTS, 
@@ -23,6 +24,7 @@ import {
   CAMPAIGNS_DATA,
   JOB_OPENINGS,
   INITIAL_EQUIPMENTS,
+  FAQS,
   PlacedStudent, 
   EventItem, 
   PastEventGalleryItem, 
@@ -32,7 +34,8 @@ import {
   BlogPost,
   CampaignItem,
   JobOpening,
-  EquipmentItem
+  EquipmentItem,
+  FAQItem
 } from '../data/academyData';
 import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
 
@@ -332,4 +335,50 @@ export function useEquipments() {
   }, [refresh]);
 
   return { equipments, loading, error, refresh };
+}
+
+export function useFaqs() {
+  const [faqs, setFaqs] = useState<FAQItem[]>(() => FAQS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await fetchFaqs();
+      setFaqs(data);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load FAQs');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+
+    let channel: ReturnType<typeof import('../lib/supabase').supabase.channel> | null = null;
+    import('../lib/supabase').then(({ supabase, isSupabaseConfigured }) => {
+      if (!isSupabaseConfigured()) return;
+      channel = supabase
+        .channel('faqs-realtime')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'faqs' },
+          () => { refresh(); }
+        )
+        .subscribe();
+    });
+
+    return () => {
+      if (channel) {
+        import('../lib/supabase').then(({ supabase }) => {
+          supabase.removeChannel(channel!);
+        });
+      }
+    };
+  }, [refresh]);
+
+  return { faqs, loading, error, refresh };
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, HelpCircle, MessageCircle, MapPin, Sparkles } from 'lucide-react';
-import { FAQS, FAQItem, ACADEMY_INFO } from '../data/academyData';
+import { ACADEMY_INFO } from '../data/academyData';
+import { useFaqs } from '../hooks/useAcademyData';
 import { AnimatedContent } from './AnimatedContent';
 import { PillButton } from './PillButton';
 
@@ -10,11 +11,11 @@ interface FAQSectionProps {
 }
 
 export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenEnrol, className = '' }) => {
+  const { faqs } = useFaqs();
   const [activeCategory, setActiveCategory] = useState<string>('All');
-  const [openIds, setOpenIds] = useState<string[]>([FAQS[0].id]); // First question open by default
+  const [openIds, setOpenIds] = useState<string[]>(() => (faqs[0] ? [faqs[0].id] : []));
 
-  const categories = [
-    'All',
+  const preferredCategories = [
     'Campuses & Travel',
     'Equipment & Labs',
     'Courses & Eligibility',
@@ -22,10 +23,16 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenEnrol, className =
     'Fees & EMI',
     'Hostel & Food'
   ];
+  const presentCategories = Array.from(new Set(faqs.map(f => f.category).filter(Boolean)));
+  const categories = [
+    'All',
+    ...preferredCategories.filter(cat => presentCategories.includes(cat)),
+    ...presentCategories.filter(cat => !preferredCategories.includes(cat)),
+  ];
 
   const filteredFaqs = activeCategory === 'All'
-    ? FAQS
-    : FAQS.filter(f => f.category === activeCategory);
+    ? faqs
+    : faqs.filter(f => f.category === activeCategory);
 
   const toggleQuestion = (id: string) => {
     setOpenIds(prev =>
@@ -160,7 +167,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenEnrol, className =
               onClick={onOpenEnrol}
               className="shrink-0 w-full md:w-auto"
             >
-              Enrol Now · 2026 Batch
+              Enrol Now · 2027 Batch
             </PillButton>
           )}
         </div>

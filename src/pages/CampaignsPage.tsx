@@ -34,7 +34,7 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({ onOpenEnrol, onOpe
         </section>
       </AnimatedContent>
 
-      {/* ADMISSIONS 2026 FEATURE SECTION: SIDE-BY-SIDE (NO OVERLAID TEXT) */}
+      {/* ADMISSIONS 2027 FEATURE SECTION: SIDE-BY-SIDE (NO OVERLAID TEXT) */}
       <AnimatedContent
         distance={50}
         duration={0.85}
@@ -60,7 +60,7 @@ export const CampaignsPage: React.FC<CampaignsPageProps> = ({ onOpenEnrol, onOpe
             </span>
 
             <div className="text-xs font-mono font-bold tracking-[0.2em] uppercase text-[#a39c94] mb-2">
-              Admissions 2026
+              Admissions 2027
             </div>
 
             <h2 className="h1 text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-[1.0] mb-4">

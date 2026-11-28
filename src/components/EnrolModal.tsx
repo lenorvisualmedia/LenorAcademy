@@ -120,7 +120,7 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
           <div>
             <div className="mb-4 pr-6">
               <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-neutral-500">
-                Admissions &amp; Enrolment · 2026 Batch
+                Admissions &amp; Enrolment · 2027 Batch
               </div>
               <h2 className="h1 text-2xl sm:text-3xl text-black font-black tracking-tight mt-0.5">
                 Begin Your Journey
@@ -322,7 +322,7 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
                   style={{ color: '#ffffff', backgroundColor: '#000000' }}
                 >
                   <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span className="!text-white">Enrol Now · Submit Application (2026 Batch)</span>
+                  <span className="!text-white">Enrol Now · Submit Application (2027 Batch)</span>
                 </button>
                 <div className="text-center text-[10px] text-neutral-500 mt-2">
                   🔒 No spam. We only contact regarding your course syllabus, hostel, and campus visit.

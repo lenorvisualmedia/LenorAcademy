@@ -27,7 +27,8 @@ export interface FAQItem {
   id: string;
   question: string;
   answer: string;
-  category: 'Campuses & Travel' | 'Equipment & Labs' | 'Courses & Eligibility' | 'Placement & Career' | 'Fees & EMI' | 'Hostel & Food';
+  category: string;
+  sortOrder?: number;
 }
 
 export interface JourneyStop {
@@ -2490,7 +2491,7 @@ export const CAMPAIGNS_DATA: CampaignItem[] = [
     id: "camp-01",
     title: "Learn what you love",
     description: "Free 1-day media orientation for school & college leavers who want to know how cameras, lights, and editing suites translate into high-paying creative careers.",
-    date: "12 Nov 2026",
+    date: "12 Nov 2027",
     badge: "Upcoming",
     status: "Upcoming",
     buttonText: "Learn More",
@@ -2500,7 +2501,7 @@ export const CAMPAIGNS_DATA: CampaignItem[] = [
     id: "camp-02",
     title: "Personality building camp",
     description: "Transform from a shy technician into an articulate, confident creative director who commands the room, pitches high-ticket clients, and directs large crews.",
-    date: "28 Nov 2026",
+    date: "28 Nov 2027",
     badge: "Upcoming",
     status: "Upcoming",
     buttonText: "Learn More",
@@ -2510,7 +2511,7 @@ export const CAMPAIGNS_DATA: CampaignItem[] = [
     id: "camp-03",
     title: "Open studio day",
     description: "Step onto our Makkaraparamba studio floor, try out mirrorless cinema rigs, balance a gimbal, and sit down for an informal portfolio evaluation with faculty.",
-    date: "20 Dec 2026",
+    date: "20 Dec 2027",
     badge: "Upcoming",
     status: "Upcoming",
     buttonText: "Learn More",

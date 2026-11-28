@@ -41,6 +41,8 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
   const touchStartYRef = useRef(0);
   const rafIdRef = useRef<number | null>(null);
   const skipTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
+  const playRejectedRef = useRef(false);
 
   const skipActionRef = useRef<() => void>(() => {});
   const replayActionRef = useRef<() => void>(() => {});
@@ -75,8 +77,11 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     isStartingRef.current = false;
     isFastSkippingRef.current = false;
     isLoadedRef.current = false;
+    playRejectedRef.current = false;
     scrollIntensityRef.current = 0;
     currentRateRef.current = 1.0;
+    setIsLoaded(false);
+    setLoadProgress(0);
     setIsCompleted(false);
     setHasStarted(false);
     setIsSkipping(false);
@@ -263,7 +268,8 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         const currentVid = getActiveVideo();
         if (currentVid) {
           currentVid.play().catch(() => {
-            // Fallback for autoplay policy
+            // Browser blocked autoplay (e.g. Low Power Mode): allow direct scroll-scrubbing fallback
+            playRejectedRef.current = true;
           });
         }
       };
@@ -301,6 +307,19 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
 
       if (isPlayingRef.current) {
         scrollIntensityRef.current += Math.abs(delta);
+        const vid = getActiveVideo();
+        if (vid && (playRejectedRef.current || vid.paused)) {
+          const dur = (vid.duration && !isNaN(vid.duration) && vid.duration > 0) ? vid.duration : 10.0;
+          const step = Math.max(0.08, Math.abs(delta) * 0.012);
+          try {
+            vid.currentTime = Math.min(dur, vid.currentTime + step);
+          } catch {
+            // ignore seek errors
+          }
+          if (vid.currentTime >= dur - 0.35) {
+            finishHeroAndUnlock(true);
+          }
+        }
       }
     };
 
@@ -459,10 +478,13 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     const currentActive = getActiveVideo();
     currentActive?.addEventListener('ended', onEnded);
 
-    // 8. Fast preparation tracking
+    // 8. Full-video download & buffer tracking before opening experience
     let readyTriggered = false;
+    let isDisposed = false;
+    const abortController = new AbortController();
+
     const unlockWhenReady = () => {
-      if (readyTriggered) return;
+      if (readyTriggered || isDisposed) return;
       readyTriggered = true;
 
       setLoadProgress(100);
@@ -477,45 +499,115 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       }
 
       setTimeout(() => {
-        setIsLoaded(true);
-      }, 350);
+        if (!isDisposed) setIsLoaded(true);
+      }, 250);
     };
 
-    let progressTimer: ReturnType<typeof setInterval> | null = null;
-    let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+    const videoSrc = isMobile ? '/hero-scroll-mobile.mp4?v=2' : '/Hero-scroll.mp4?v=2';
+    let fallbackTimer: ReturnType<typeof setInterval> | null = null;
 
-    if (currentActive && currentActive.readyState >= 2) {
-      unlockWhenReady();
-    } else {
-      let currentProgress = 0;
-      progressTimer = setInterval(() => {
-        const vid = getActiveVideo();
-        if (vid && vid.readyState >= 2) {
-          if (progressTimer) clearInterval(progressTimer);
+    const loadDirectVideoFallback = () => {
+      if (!currentActive || isDisposed) {
+        unlockWhenReady();
+        return;
+      }
+      const onCanPlayThrough = () => {
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        unlockWhenReady();
+      };
+      currentActive.addEventListener('canplaythrough', onCanPlayThrough, { once: true });
+      currentActive.src = videoSrc;
+      currentActive.load();
+
+      let pct = 10;
+      fallbackTimer = setInterval(() => {
+        if (isDisposed || readyTriggered) {
+          if (fallbackTimer) clearInterval(fallbackTimer);
+          return;
+        }
+        if (currentActive.readyState >= 4) {
+          if (fallbackTimer) clearInterval(fallbackTimer);
           unlockWhenReady();
           return;
         }
-        currentProgress = Math.min(94, currentProgress + Math.floor(Math.random() * 16) + 12);
-        setLoadProgress(currentProgress);
-      }, 75);
+        pct = Math.min(95, pct + 3);
+        setLoadProgress(pct);
+      }, 250);
+    };
 
-      const onReady = () => {
-        if (progressTimer) clearInterval(progressTimer);
+    const preloadFullVideo = async () => {
+      if (!currentActive) {
         unlockWhenReady();
-      };
+        return;
+      }
 
-      currentActive?.addEventListener('canplay', onReady, { once: true });
-      currentActive?.addEventListener('loadeddata', onReady, { once: true });
+      try {
+        const res = await fetch(videoSrc, { signal: abortController.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      safetyTimer = setTimeout(() => {
-        if (progressTimer) clearInterval(progressTimer);
-        unlockWhenReady();
-      }, 1400);
-    }
+        const contentLength = Number(res.headers.get('content-length') || 0);
+        const reader = res.body?.getReader();
+
+        let blob: Blob;
+        if (reader) {
+          const chunks: Uint8Array[] = [];
+          let received = 0;
+          let fallbackPct = 5;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              chunks.push(value);
+              received += value.byteLength;
+              if (contentLength > 0) {
+                const pct = Math.min(97, Math.round((received / contentLength) * 97));
+                setLoadProgress(pct);
+              } else {
+                fallbackPct = Math.min(92, fallbackPct + 4);
+                setLoadProgress(fallbackPct);
+              }
+            }
+          }
+          blob = new Blob(chunks as BlobPart[], { type: 'video/mp4' });
+        } else {
+          setLoadProgress(60);
+          blob = await res.blob();
+        }
+
+        if (isDisposed) return;
+
+        if (blobUrlRef.current) {
+          URL.revokeObjectURL(blobUrlRef.current);
+        }
+        const objectUrl = URL.createObjectURL(blob);
+        blobUrlRef.current = objectUrl;
+
+        const onDecoded = () => unlockWhenReady();
+        currentActive.addEventListener('canplay', onDecoded, { once: true });
+        currentActive.addEventListener('loadeddata', onDecoded, { once: true });
+        currentActive.src = objectUrl;
+        currentActive.load();
+
+        if (currentActive.readyState >= 2) {
+          unlockWhenReady();
+        }
+      } catch (err: any) {
+        if (err?.name === 'AbortError' || isDisposed) return;
+        loadDirectVideoFallback();
+      }
+    };
+
+    preloadFullVideo();
 
     return () => {
-      if (progressTimer) clearInterval(progressTimer);
-      if (safetyTimer) clearTimeout(safetyTimer);
+      isDisposed = true;
+      abortController.abort();
+      if (fallbackTimer) clearInterval(fallbackTimer);
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
       clearSkipTimer();
       stopTicker();
       currentActive?.removeEventListener('ended', onEnded);
@@ -557,13 +649,12 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       ref={containerRef}
       className="relative w-full h-screen bg-black overflow-hidden select-none"
     >
-      {/* Background Cinematic Video Elements (only active breakpoint downloads/decodes) */}
+      {/* Background Cinematic Video Elements (active breakpoint preloaded fully into memory) */}
       {/* 1. Mobile Portrait Video (< 768px) */}
       <video
         ref={mobileVideoRef}
         poster="/assets/hero/hero-poster-mobile-v2.webp"
-        src={isMobile ? '/hero-scroll-mobile.mp4?v=2' : undefined}
-        preload={isMobile ? 'auto' : 'none'}
+        preload="auto"
         muted
         playsInline
         className="block md:hidden w-full h-full object-cover pointer-events-none transform-gpu will-change-transform"
@@ -573,8 +664,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       <video
         ref={desktopVideoRef}
         poster="/assets/hero/hero-poster-v2.webp"
-        src={!isMobile ? '/Hero-scroll.mp4?v=2' : undefined}
-        preload={!isMobile ? 'auto' : 'none'}
+        preload="auto"
         muted
         playsInline
         className="hidden md:block w-full h-full object-cover pointer-events-none transform-gpu will-change-transform"

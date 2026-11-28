@@ -12,7 +12,9 @@ import {
   Compass,
   Target,
   Quote,
-  Sparkles
+  Sparkles,
+  MapPin,
+  Navigation
 } from 'lucide-react';
 import { AnimatedContent } from './AnimatedContent';
 import { PillButton } from './PillButton';
@@ -832,6 +834,102 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 </span>
               </div>
             ))}
+          </div>
+        </section>
+      </AnimatedContent>
+
+      {/* =========================================================================
+          11b. CAMPUS LOCATIONS & GOOGLE MAPS (WHITE BOX WITH BLACK TEXT)
+          ========================================================================= */}
+      <AnimatedContent distance={40} duration={0.8} threshold={0.1}>
+        <section id="campus-maps" className="rounded-[24px] bg-white text-black p-6 sm:p-12 lg:p-14 shadow-2xl border border-neutral-100 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-neutral-200">
+            <div>
+              <div className="text-[12px] font-extrabold tracking-[0.16em] uppercase text-neutral-500 flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                <span>Campus Locations · Kerala</span>
+              </div>
+              <h2 className="h1 text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-black tracking-tight leading-[0.98] mt-2">
+                Visit Our Campuses
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-neutral-600 font-light max-w-md">
+              Walk into either of our Kerala campuses for a live studio tour, equipment showcase, and personal career counselling.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            {/* Malappuram Main Campus */}
+            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden flex flex-col justify-between">
+              <div className="w-full aspect-[16/10] bg-neutral-200 relative overflow-hidden">
+                <iframe
+                  title="Lenor Academy Makkaraparamba Malappuram Campus Map"
+                  src="https://www.google.com/maps?q=Lenor+Academy+Makkaraparamba+Malappuram+Kerala&output=embed"
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5">
+                    Main Headquarters
+                  </span>
+                  <h3 className="text-base sm:text-lg font-black text-black">
+                    Malappuram Campus
+                  </h3>
+                  <p className="text-xs text-neutral-600 mt-0.5">
+                    CP Building, Makkaraparamba, Malappuram, Kerala - 676507
+                  </p>
+                </div>
+                <a
+                  href="https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-extrabold uppercase tracking-wider transition-colors shrink-0 shadow-md"
+                >
+                  <Navigation className="w-3.5 h-3.5" />
+                  <span>Directions</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Kochi Branch */}
+            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden flex flex-col justify-between">
+              <div className="w-full aspect-[16/10] bg-neutral-200 relative overflow-hidden">
+                <iframe
+                  title="Lenor Academy Madavana Kochi Campus Map"
+                  src="https://www.google.com/maps?q=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala&output=embed"
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-neutral-200 text-neutral-800 text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5">
+                    Ernakulam Branch
+                  </span>
+                  <h3 className="text-base sm:text-lg font-black text-black">
+                    Kochi Campus
+                  </h3>
+                  <p className="text-xs text-neutral-600 mt-0.5">
+                    Madavana, Ernakulam (Kochi), Kerala
+                  </p>
+                </div>
+                <a
+                  href="https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-extrabold uppercase tracking-wider transition-colors shrink-0 shadow-md"
+                >
+                  <Navigation className="w-3.5 h-3.5" />
+                  <span>Directions</span>
+                </a>
+              </div>
+            </div>
           </div>
         </section>
       </AnimatedContent>

@@ -217,8 +217,8 @@ export const AnimatedContent: React.FC<AnimatedContentProps> = ({
       const checkImmediate = () => {
         const rect = el.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight;
-        // Reveal if currently in view OR already scrolled past above viewport
-        if (rect.top <= vh * 0.96) {
+        // Reveal if ANY part is within viewport + 40px pre-buffer OR already scrolled past above viewport
+        if (rect.top <= vh + 40) {
           reveal(rect.bottom < 0);
           return true;
         }
@@ -233,7 +233,8 @@ export const AnimatedContent: React.FC<AnimatedContentProps> = ({
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
-              if (entry.isIntersecting || entry.boundingClientRect.top <= (window.innerHeight || 800) * 0.96) {
+              const vh = window.innerHeight || document.documentElement.clientHeight;
+              if (entry.isIntersecting || entry.boundingClientRect.top <= vh + 40) {
                 reveal(entry.boundingClientRect.top < 0);
                 if (once) observer.disconnect();
               } else if (!once && revealed) {
@@ -243,12 +244,29 @@ export const AnimatedContent: React.FC<AnimatedContentProps> = ({
           },
           {
             root: scroller instanceof Element ? scroller : null,
-            threshold: Math.min(Math.max(threshold, 0.01), 0.2),
-            rootMargin: '0px 0px -4% 0px'
+            // Use threshold 0 so tall multi-card sections (like Our Mentors) reveal immediately when their top enters
+            threshold: 0,
+            rootMargin: '0px 0px 40px 0px'
           }
         );
         observer.observe(el);
-        return () => observer.disconnect();
+
+        const onScrollFallback = () => {
+          if (once && revealed) {
+            window.removeEventListener('scroll', onScrollFallback);
+            return;
+          }
+          if (checkImmediate() && once) {
+            observer.disconnect();
+            window.removeEventListener('scroll', onScrollFallback);
+          }
+        };
+        window.addEventListener('scroll', onScrollFallback, { passive: true });
+
+        return () => {
+          observer.disconnect();
+          window.removeEventListener('scroll', onScrollFallback);
+        };
       }
 
       reveal();

@@ -1160,8 +1160,11 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  // Auth Guard
+  // Auth Guard & Role Check
   const isAuthenticated = !!session;
+  const userRole = String(session?.user?.app_metadata?.role || 'admin').toLowerCase();
+  const isAddOnlyRole = ['editor', 'add_only', 'contributor', 'staff'].includes(userRole);
+  const canDelete = !isAddOnlyRole;
 
   if (authLoading) {
     return (
@@ -1285,6 +1288,11 @@ export const AdminPage: React.FC = () => {
             <div>
               <div className="text-sm font-black uppercase tracking-tight flex items-center gap-2">
                 <span>Lenor Control Center</span>
+                {isAddOnlyRole && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-mono uppercase tracking-wider">
+                    Add-Only Mode
+                  </span>
+                )}
               </div>
               <div className="text-[11px] text-neutral-400 font-mono">
                 {isSupabaseConfigured() ? 'Supabase Connected' : 'Local Fallback Mode'}
@@ -1488,15 +1496,17 @@ export const AdminPage: React.FC = () => {
             <span>Flyers ({posters.length})</span>
           </button>
 
-          <button
-            onClick={() => setActiveTab('setup')}
-            className={`ml-auto px-3.5 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'setup' ? 'bg-amber-400 text-black shadow-lg' : 'bg-neutral-900 text-neutral-400 hover:text-white'
-            }`}
-          >
-            <Database className="w-3.5 h-3.5" />
-            <span>Setup &amp; SQL</span>
-          </button>
+          {canDelete && (
+            <button
+              onClick={() => setActiveTab('setup')}
+              className={`ml-auto px-3.5 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'setup' ? 'bg-amber-400 text-black shadow-lg' : 'bg-neutral-900 text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>Setup &amp; SQL</span>
+            </button>
+          )}
         </div>
 
         {/* --------------------------------------------------------------------
@@ -1549,13 +1559,15 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteProgram(prog)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                        title="Delete Course"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteProgram(prog)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                          title="Delete Course"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1615,12 +1627,14 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteMentor(mentor)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteMentor(mentor)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1712,13 +1726,15 @@ export const AdminPage: React.FC = () => {
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
-                            <button
-                              onClick={() => handleDeleteStudent(st)}
-                              className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                              title="Delete Card"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            {canDelete && (
+                              <button
+                                onClick={() => handleDeleteStudent(st)}
+                                className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                                title="Delete Card"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1783,12 +1799,14 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteEvent(ev)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteEvent(ev)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1846,12 +1864,14 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteStory(st)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteStory(st)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1907,12 +1927,14 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteBlog(b)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteBlog(b)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1966,12 +1988,14 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteCampaign(camp)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteCampaign(camp)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2024,12 +2048,14 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteJob(job)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteJob(job)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2153,13 +2179,15 @@ export const AdminPage: React.FC = () => {
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeleteEquipment(eq)}
-                        className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                        title="Delete Equipment"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteEquipment(eq)}
+                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                          title="Delete Equipment"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -2201,13 +2229,15 @@ export const AdminPage: React.FC = () => {
                     <span className="text-[10px] text-neutral-400">{item.dateBadge}</span>
                   </div>
 
-                  <button
-                    onClick={() => handleDeleteGallery(item)}
-                    className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 hover:bg-red-900 text-white transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
-                    title="Delete Photo"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-red-400" />
-                  </button>
+                  {canDelete && (
+                    <button
+                      onClick={() => handleDeleteGallery(item)}
+                      className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 hover:bg-red-900 text-white transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
+                      title="Delete Photo"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -2247,13 +2277,15 @@ export const AdminPage: React.FC = () => {
                     <span className="text-[10px] text-neutral-300 truncate">{poster.company}</span>
                   </div>
 
-                  <button
-                    onClick={() => handleDeletePoster(poster)}
-                    className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 hover:bg-red-900 text-white transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
-                    title="Delete Poster"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-red-400" />
-                  </button>
+                  {canDelete && (
+                    <button
+                      onClick={() => handleDeletePoster(poster)}
+                      className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 hover:bg-red-900 text-white transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
+                      title="Delete Poster"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

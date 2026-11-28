@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, Sparkles, Home, Camera, Award, LayoutGrid } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sparkles, Home, Info, Award, LayoutGrid } from 'lucide-react';
 import { ACADEMY_INFO } from '../data/academyData';
 import { PillNav } from './PillNav';
 import { PillButton } from './PillButton';
@@ -232,16 +232,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) =
             </Link>
 
             <Link
-              to="/facilities"
+              to="/about"
               onClick={() => setMobileMenuOpen(false)}
               className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ${
-                location.pathname === '/facilities' && !mobileMenuOpen
+                location.pathname === '/about' && !mobileMenuOpen
                   ? 'text-white bg-white/10 font-bold'
                   : 'text-neutral-400 hover:text-white'
               }`}
             >
-              <Camera className="w-4 h-4" />
-              <span className="text-[10px] mt-0.5 tracking-tight">Gear</span>
+              <Info className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5 tracking-tight">About</span>
             </Link>
 
             <button

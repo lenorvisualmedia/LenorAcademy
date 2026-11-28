@@ -174,7 +174,6 @@ export const AnimatedContent: React.FC<AnimatedContentProps> = ({
       gsap.set(targets, hiddenBottom);
 
       const start = `top ${(1 - threshold) * 100}%`;
-      const end = 'bottom 5%';
 
       if (scrub) {
         const tl = gsap.timeline({ paused: true });
@@ -190,52 +189,69 @@ export const AnimatedContent: React.FC<AnimatedContentProps> = ({
         return;
       }
 
-      ScrollTrigger.create({
-        trigger: el,
-        scroller: scroller || undefined,
-        start,
-        end,
-        once,
-        onEnter: () => {
-          // Scrolling DOWN: enters view from bottom -> APPEARS!
-          callbacksRef.current.onStart?.();
-          gsap.to(targets, {
-            ...visible,
-            delay,
-            stagger: stagger > 0 ? { each: stagger, from: staggerFrom } : undefined,
-            onComplete: () => callbacksRef.current.onComplete?.()
-          });
-        },
-        onLeave: () => {
-          // Scrolling DOWN: leaves view out of top -> DISAPPEARS!
-          if (once) return;
-          gsap.to(targets, {
-            ...hiddenTop,
-            duration: Math.min(duration, 0.5),
-            ease: 'power2.in',
-            stagger: stagger > 0 ? { each: stagger * 0.5, from: 'start' } : undefined
-          });
-        },
-        onEnterBack: () => {
-          // Scrolling UP: re-enters view from top -> APPEARS!
-          callbacksRef.current.onStart?.();
-          gsap.to(targets, {
-            ...visible,
-            stagger: stagger > 0 ? { each: stagger * 0.7, from: 'end' } : undefined,
-            onComplete: () => callbacksRef.current.onComplete?.()
-          });
-        },
-        onLeaveBack: () => {
-          // Scrolling UP: leaves view out of bottom -> DISAPPEARS!
-          if (once) return;
-          gsap.to(targets, {
-            ...hiddenBottom,
-            duration: Math.min(duration, 0.55),
-            ease: 'power2.in',
-            stagger: stagger > 0 ? { each: stagger * 0.5, from: 'end' } : undefined
-          });
+      // Use native IntersectionObserver so dynamic images/Supabase data never cause stale ScrollTrigger offsets
+      let revealed = false;
+      const reveal = (fromTop = false) => {
+        if (once && revealed) return;
+        revealed = true;
+        callbacksRef.current.onStart?.();
+        gsap.to(targets, {
+          ...visible,
+          delay: fromTop ? 0 : delay,
+          stagger: stagger > 0 ? { each: stagger, from: fromTop ? 'end' : staggerFrom } : undefined,
+          onComplete: () => callbacksRef.current.onComplete?.()
+        });
+      };
+
+      const hide = (toTop: boolean) => {
+        if (once) return;
+        revealed = false;
+        gsap.to(targets, {
+          ...(toTop ? hiddenTop : hiddenBottom),
+          duration: Math.min(duration, 0.5),
+          ease: 'power2.in',
+          stagger: stagger > 0 ? { each: stagger * 0.5, from: toTop ? 'start' : 'end' } : undefined
+        });
+      };
+
+      const checkImmediate = () => {
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        // Reveal if currently in view OR already scrolled past above viewport
+        if (rect.top <= vh * 0.96) {
+          reveal(rect.bottom < 0);
+          return true;
         }
-      });
+        return false;
+      };
+
+      if (checkImmediate() && once) {
+        return;
+      }
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting || entry.boundingClientRect.top <= (window.innerHeight || 800) * 0.96) {
+                reveal(entry.boundingClientRect.top < 0);
+                if (once) observer.disconnect();
+              } else if (!once && revealed) {
+                hide(entry.boundingClientRect.top < 0);
+              }
+            }
+          },
+          {
+            root: scroller instanceof Element ? scroller : null,
+            threshold: Math.min(Math.max(threshold, 0.01), 0.2),
+            rootMargin: '0px 0px -4% 0px'
+          }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+      }
+
+      reveal();
     }, el);
 
     return () => ctx.revert();

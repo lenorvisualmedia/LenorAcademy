@@ -138,7 +138,7 @@ export const CreativeMediaAcademySection: React.FC = () => {
               Ernakulam Branch & Admissions
             </div>
             <p className="mt-3 text-sm sm:text-base font-light text-[#e6e6e6] leading-relaxed max-w-lg">
-              <strong>Madavanna, Ernakulam (Kochi):</strong> Town campus with direct transport & verified PG links.<br />
+              <strong>Madavana, Ernakulam (Kochi):</strong> Town campus with direct transport & verified PG links.<br />
               <span className="text-white font-medium">+91 91883 74232</span> ·{' '}
               <a
                 href="https://www.lenoracademy.com"
@@ -147,10 +147,7 @@ export const CreativeMediaAcademySection: React.FC = () => {
                 className="text-neutral-300 hover:text-white underline decoration-white/30 hover:decoration-white transition-colors"
               >
                 www.lenoracademy.com
-              </a><br />
-              <span className="text-xs text-neutral-400 mt-1 block">
-                🚆 Rail: Angadippuram Station (10–15 km) · Tirur Railway Hub
-              </span>
+              </a>
             </p>
           </div>
         </div>

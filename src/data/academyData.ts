@@ -157,7 +157,7 @@ export const ACADEMY_INFO = {
   eyebrow: "Lenor Academy® · Photography · Videography · Editing · Cinematography · Drone · Graphic Design",
   address: "CP Building, Makkaraparamba, Malappuram, Kerala",
   mainBranch: "Makkaraparamba, Malappuram (3 Campuses + Outdoor Hut)",
-  kochiBranch: "Madavanna, Ernakulam (Kochi)",
+  kochiBranch: "Madavana, Ernakulam (Kochi)",
   branches: [
     {
       id: "makkaraparamba",
@@ -186,8 +186,8 @@ export const ACADEMY_INFO = {
     {
       id: "ernakulam",
       name: "Ernakulam Branch",
-      location: "Madavanna, Ernakulam (Kochi), Kerala",
-      address: "Madavanna, Ernakulam, Kochi, Kerala",
+      location: "Madavana, Ernakulam (Kochi), Kerala",
+      address: "Madavana, Ernakulam, Kochi, Kerala",
       role: "City branch connected directly to transit hubs with verified PG and hostel facilities."
     }
   ],
@@ -2382,7 +2382,7 @@ export const FAQS: FAQItem[] = [
     id: "faq-location",
     category: "Campuses & Travel",
     question: "Where is Lenor Academy located?",
-    answer: "Lenor Academy has two main branches: Makkaraparamba, Malappuram, and Madavanna, Ernakulam (Kochi). At our Makkaraparamba branch, training takes place across three specialized campuses: South Campus (air-conditioned lecture classrooms, high-end editing labs, and Product Lab), North Campus (dedicated creative labs for video editing and graphic designing), and Studio Campus (commercial lighting stage, dedicated Film Screening Theatre for student project reviews, and Drone Simulator Lab). In addition, we have a natural outdoor property/hut setup nearby for natural-light photography and outdoor shoots. All classrooms are air-conditioned with Wi-Fi."
+    answer: "Lenor Academy has two main branches: Makkaraparamba, Malappuram, and Madavana, Ernakulam (Kochi). At our Makkaraparamba branch, training takes place across three specialized campuses: South Campus (air-conditioned lecture classrooms, high-end editing labs, and Product Lab), North Campus (dedicated creative labs for video editing and graphic designing), and Studio Campus (commercial lighting stage, dedicated Film Screening Theatre for student project reviews, and Drone Simulator Lab). In addition, we have a natural outdoor property/hut setup nearby for natural-light photography and outdoor shoots. All classrooms are air-conditioned with Wi-Fi."
   },
   {
     id: "faq-equipment",

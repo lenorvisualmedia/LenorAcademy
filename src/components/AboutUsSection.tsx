@@ -658,7 +658,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <div className="text-[12px] font-extrabold tracking-[0.16em] uppercase text-neutral-500">
                 Career development &amp; placement support
               </div>
-              <h2 className="h1 text-4xl sm:text-6xl font-black uppercase text-black tracking-tight leading-[0.98] mt-3">
+              <h2 className="h1 text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-black tracking-tight leading-[0.98] mt-3">
                 From first frame to first job
               </h2>
             </div>

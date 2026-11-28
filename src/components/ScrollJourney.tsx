@@ -115,7 +115,7 @@ export const ScrollJourney: React.FC = () => {
       <AnimatedContent distance={40} duration={0.8} threshold={0.12}>
         <div id="journey" className="px-4 sm:px-10 pb-12">
           <div className="eye text-[#8a8a8a]">The journey</div>
-          <h2 className="h1 text-4xl sm:text-7xl lg:text-8xl text-white mt-4 max-w-4xl leading-[0.92]">
+          <h2 className="h1 text-4xl sm:text-5xl lg:text-6xl text-white mt-4 max-w-3xl leading-[0.96]">
             From first frame to first job
           </h2>
           <p className="text-sm sm:text-base text-neutral-400 font-light mt-4 max-w-2xl leading-relaxed">

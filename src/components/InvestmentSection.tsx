@@ -48,8 +48,8 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
             <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-neutral-600">
               Stop 10 · Enrol
             </div>
-            <h2 className="h1 text-4xl sm:text-7xl lg:text-8xl text-black mt-2">
-              The investment
+            <h2 className="h1 text-3xl sm:text-5xl lg:text-6xl text-black mt-2">
+              Courses &amp; Investment
             </h2>
           </div>
           <div className="max-w-md">

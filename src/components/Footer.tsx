@@ -42,7 +42,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 <MapPin className="w-4 h-4 text-white shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-white block">Ernakulam Branch:</strong>
-                  <span>Madavanna, Ernakulam (Kochi), Kerala</span>
+                  <span>Madavana, Ernakulam (Kochi), Kerala</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -50,9 +50,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 <a href={`tel:${ACADEMY_INFO.phone}`} className="hover:text-white transition-colors">
                   {ACADEMY_INFO.phone}
                 </a>
-              </div>
-              <div className="text-[11px] text-[#8a8a8a] pt-1">
-                🚆 Nearest Stations: Angadippuram (10-15 km) · Tirur Railway Hub
               </div>
             </div>
 

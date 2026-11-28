@@ -57,7 +57,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenEnrol, className =
 
           <div className="max-w-md">
             <p className="text-sm sm:text-base text-neutral-700 font-light leading-relaxed">
-              Authentic answers on our 3 Makkaraparamba campuses, Madavanna branch, equipment access, Bajaj EMI, stay facilities, and 100% placement assurance.
+              Authentic answers on our 3 Makkaraparamba campuses, Madavana branch, equipment access, Bajaj EMI, stay facilities, and 100% placement assurance.
             </p>
             <div className="mt-4 flex items-center gap-3">
               <a

@@ -104,7 +104,7 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
             <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-700 text-left w-full mb-4 space-y-1">
               <div className="font-bold text-black text-xs uppercase tracking-wider mb-1.5">Enrolment Summary:</div>
               <div><strong>Programme:</strong> {currentProg.name} ({currentProg.duration})</div>
-              <div><strong>Campus:</strong> {campus === 'makkaraparamba' ? 'Makkaraparamba, Malappuram' : 'Madavanna, Ernakulam (Kochi)'}</div>
+              <div><strong>Campus:</strong> {campus === 'makkaraparamba' ? 'Makkaraparamba, Malappuram' : 'Madavana, Ernakulam (Kochi)'}</div>
               <div><strong>Hostel Assistance:</strong> {needHostel ? 'Requested' : 'Not needed'}</div>
               <div><strong>Bajaj Finance EMI:</strong> {needEMI ? 'Requested' : 'Standard'}</div>
               <div><strong>Admissions Desk:</strong> {ACADEMY_INFO.phone}</div>
@@ -194,7 +194,7 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
                   >
                     <MapPin className="w-3.5 h-3.5 shrink-0" />
                     <div className="truncate">
-                      <div className="font-bold truncate text-[11px]">Kochi (Madavanna)</div>
+                      <div className="font-bold truncate text-[11px]">Kochi (Madavana)</div>
                       <div className="text-[9px] opacity-75 truncate">Town Branch &amp; Transit</div>
                     </div>
                   </button>

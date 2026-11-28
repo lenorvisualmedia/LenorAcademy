@@ -6,6 +6,8 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { SmoothScroll } from './components/SmoothScroll';
 import { CameraFlashTransition } from './components/CameraFlashTransition';
 import { PageTransition } from './components/PageTransition';
+import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
+import { RouteSeo } from './components/RouteSeo';
 
 // Route-level code splitting: pages load on demand, dramatically reducing initial JS bundle
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
@@ -56,6 +58,7 @@ function AppShell() {
 
   return (
     <SmoothScroll>
+      <RouteSeo />
       <CameraFlashTransition />
       <ScrollToTop />
 
@@ -84,6 +87,9 @@ function AppShell() {
           onOpenEnrol={() => handleOpenEnrol('media-master')}
           onOpenBrochure={handleOpenBrochure}
         />
+
+        {/* Monochrome WhatsApp Button for Course Details */}
+        <WhatsAppFloatingButton />
 
         {/* Page Content Container */}
         <main className="flex-1 w-full flex flex-col">

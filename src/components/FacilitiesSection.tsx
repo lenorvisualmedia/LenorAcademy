@@ -303,9 +303,6 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                 Color-Calibrated IPS Panels
               </span>
               <span className="px-4 py-2 bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-full text-xs font-bold uppercase tracking-wider">
-                High-Speed NVMe Storage
-              </span>
-              <span className="px-4 py-2 bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-full text-xs font-bold uppercase tracking-wider">
                 Full AC Climate Controlled
               </span>
             </div>
@@ -560,9 +557,6 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
               </span>
               <span className="px-4 py-2 bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-full text-xs font-bold uppercase tracking-wider">
                 Live Model Commercial Shoots
-              </span>
-              <span className="px-4 py-2 bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-full text-xs font-bold uppercase tracking-wider">
-                1 Camera Per 3–4 Students
               </span>
             </div>
           </div>

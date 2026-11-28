@@ -7,6 +7,7 @@ import { useSuccessStories } from '../hooks/useAcademyData';
 import { AnimatedContent } from '../components/AnimatedContent';
 import { PillButton } from '../components/PillButton';
 import { InvestmentSection } from '../components/InvestmentSection';
+import { StudentVideoStories } from '../components/StudentVideoStories';
 import { useModalScrollLock } from '../utils/modalScrollLock';
 import { getImageViewStyle } from '../utils/imageView';
 
@@ -324,6 +325,9 @@ export const SuccessStoriesPage: React.FC<SuccessStoriesPageProps> = ({ onOpenEn
           );
         })}
       </div>
+
+      {/* STUDENT VIDEO TESTIMONIALS ("HEAR IT FROM OUR STUDENTS") */}
+      <StudentVideoStories />
 
       {/* BOTTOM CTA: START YOUR STORY */}
       <AnimatedContent

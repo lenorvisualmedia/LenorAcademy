@@ -29,7 +29,8 @@ DECLARE
     'past_events_gallery',
     'placement_posters',
     'equipments',
-    'faqs'
+    'faqs',
+    'story_videos'
   ];
 BEGIN
   FOREACH t IN ARRAY tables LOOP

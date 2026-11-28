@@ -1,4 +1,40 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "lenoracademy.com"
+        }
+      ],
+      "destination": "https://www.lenoracademy.com/:path*",
+      "permanent": true
+    },
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/about-us", "destination": "/about", "permanent": true },
+    { "source": "/about.html", "destination": "/about", "permanent": true },
+    { "source": "/contact", "destination": "/about", "permanent": true },
+    { "source": "/contact-us", "destination": "/about", "permanent": true },
+    { "source": "/courses", "destination": "/", "permanent": true },
+    { "source": "/programmes", "destination": "/", "permanent": true },
+    { "source": "/programs", "destination": "/", "permanent": true },
+    { "source": "/campus", "destination": "/facilities", "permanent": true },
+    { "source": "/equipments", "destination": "/facilities", "permanent": true },
+    { "source": "/gear", "destination": "/facilities", "permanent": true },
+    { "source": "/placements", "destination": "/placement", "permanent": true },
+    { "source": "/stories", "destination": "/success-stories", "permanent": true },
+    { "source": "/testimonials", "destination": "/success-stories", "permanent": true },
+    { "source": "/blogs", "destination": "/blog", "permanent": true },
+    { "source": "/articles", "destination": "/blog", "permanent": true },
+    { "source": "/career", "destination": "/careers", "permanent": true },
+    { "source": "/jobs", "destination": "/careers", "permanent": true },
+    { "source": "/admissions", "destination": "/campaigns", "permanent": true },
+    { "source": "/campaign", "destination": "/campaigns", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
@@ -26,4 +62,3 @@
     }
   ]
 }
-

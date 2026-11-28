@@ -11,6 +11,7 @@ import {
   JOB_OPENINGS,
   INITIAL_EQUIPMENTS,
   FAQS,
+  INITIAL_STORY_VIDEOS,
   PlacedStudent, 
   EventItem, 
   PastEventGalleryItem, 
@@ -22,7 +23,8 @@ import {
   JobOpening,
   EquipmentItem,
   EquipmentSection,
-  FAQItem
+  FAQItem,
+  StoryVideoItem
 } from '../data/academyData';
 import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
 
@@ -825,7 +827,7 @@ export const deletePlacementPoster = async (id: string): Promise<void> => {
 
 export const uploadMediaFile = async (
   file: File, 
-  folder: 'students' | 'events' | 'gallery' | 'stories' | 'posters' | 'mentors' | 'blogs' | 'campaigns' = 'students'
+  folder: 'students' | 'events' | 'gallery' | 'stories' | 'posters' | 'mentors' | 'blogs' | 'campaigns' | 'story-videos' = 'students'
 ): Promise<string> => {
   if (!isSupabaseConfigured()) {
     throw new Error('Supabase is not configured. Please set your credentials in .env to upload media.');
@@ -1626,7 +1628,112 @@ export const deleteFaq = async (id: string): Promise<void> => {
 };
 
 // ============================================================================
-// 14. INITIAL DATABASE SEED HELPER (ALL 12 ENTITIES)
+// 14. STUDENT VIDEO STORIES (REELS / TESTIMONIALS)
+// ============================================================================
+
+export interface StoryVideoRow {
+  id: string;
+  student_name: string;
+  role_or_batch?: string | null;
+  description: string;
+  instagram_handle: string;
+  instagram_url?: string | null;
+  video_url: string;
+  poster_url?: string | null;
+  sort_order?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+const mapRowToStoryVideo = (row: StoryVideoRow): StoryVideoItem => ({
+  id: row.id,
+  studentName: row.student_name,
+  roleOrBatch: row.role_or_batch || undefined,
+  description: row.description || '',
+  instagramHandle: row.instagram_handle || '',
+  instagramUrl: row.instagram_url || undefined,
+  videoUrl: row.video_url,
+  posterUrl: row.poster_url || undefined,
+  sortOrder: row.sort_order ?? 0,
+});
+
+const mapStoryVideoToRow = (sv: StoryVideoItem, sortOrder: number = 0): StoryVideoRow => ({
+  id: sv.id,
+  student_name: sv.studentName,
+  role_or_batch: sv.roleOrBatch || null,
+  description: sv.description || '',
+  instagram_handle: sv.instagramHandle || '',
+  instagram_url: sv.instagramUrl || null,
+  video_url: sv.videoUrl,
+  poster_url: sv.posterUrl || null,
+  sort_order: sv.sortOrder ?? sortOrder,
+});
+
+export const fetchStoryVideos = async (): Promise<StoryVideoItem[]> => {
+  if (!isSupabaseConfigured()) return INITIAL_STORY_VIDEOS;
+
+  try {
+    const { data, error } = await supabase
+      .from('story_videos')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error || !data || data.length === 0) return INITIAL_STORY_VIDEOS;
+    return (data as StoryVideoRow[]).map(mapRowToStoryVideo);
+  } catch (err) {
+    console.warn('[dataService] fetchStoryVideos exception:', err);
+    return INITIAL_STORY_VIDEOS;
+  }
+};
+
+const buildDefaultStoryVideoRows = () => INITIAL_STORY_VIDEOS.map((sv, i) => mapStoryVideoToRow(sv, i));
+
+export const addStoryVideo = async (sv: Omit<StoryVideoItem, 'id'> & { id?: string }): Promise<StoryVideoItem> => {
+  const newVideo: StoryVideoItem = {
+    ...sv,
+    id: sv.id || `sv-${Date.now().toString().slice(-6)}`,
+  };
+
+  if (!isSupabaseConfigured()) return newVideo;
+
+  await ensureTableSeeded('story_videos', buildDefaultStoryVideoRows);
+
+  const row = mapStoryVideoToRow(newVideo, INITIAL_STORY_VIDEOS.length + 1);
+  const { data, error } = await supabase.from('story_videos').insert([row]).select().single();
+  if (error) throw new Error(error.message);
+  return mapRowToStoryVideo(data as StoryVideoRow);
+};
+
+export const updateStoryVideo = async (id: string, updates: Partial<StoryVideoItem>): Promise<StoryVideoItem> => {
+  if (!isSupabaseConfigured()) throw new Error('Supabase not configured.');
+
+  await ensureTableSeeded('story_videos', buildDefaultStoryVideoRows);
+
+  const payload: Partial<StoryVideoRow> = {};
+  if (updates.studentName !== undefined) payload.student_name = updates.studentName;
+  if (updates.roleOrBatch !== undefined) payload.role_or_batch = updates.roleOrBatch || null;
+  if (updates.description !== undefined) payload.description = updates.description;
+  if (updates.instagramHandle !== undefined) payload.instagram_handle = updates.instagramHandle;
+  if (updates.instagramUrl !== undefined) payload.instagram_url = updates.instagramUrl || null;
+  if (updates.videoUrl !== undefined) payload.video_url = updates.videoUrl;
+  if (updates.posterUrl !== undefined) payload.poster_url = updates.posterUrl || null;
+  if (updates.sortOrder !== undefined) payload.sort_order = updates.sortOrder;
+
+  const { data, error } = await supabase.from('story_videos').update(payload).eq('id', id).select().single();
+  if (error) throw new Error(error.message);
+  return mapRowToStoryVideo(data as StoryVideoRow);
+};
+
+export const deleteStoryVideo = async (id: string): Promise<void> => {
+  if (!isSupabaseConfigured()) return;
+  await ensureTableSeeded('story_videos', buildDefaultStoryVideoRows);
+  const { error } = await supabase.from('story_videos').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+};
+
+// ============================================================================
+// 15. INITIAL DATABASE SEED HELPER (ALL 13 ENTITIES)
 // ============================================================================
 
 export const seedInitialDataToSupabase = async (): Promise<{
@@ -1642,6 +1749,7 @@ export const seedInitialDataToSupabase = async (): Promise<{
   jobs: number;
   equipments: number;
   faqs: number;
+  storyVideos: number;
 }> => {
   if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
 
@@ -1726,6 +1834,11 @@ export const seedInitialDataToSupabase = async (): Promise<{
   const { error: fqErr } = await supabase.from('faqs').upsert(faqRows, { onConflict: 'id' });
   if (fqErr) console.warn('FAQs seed warning:', fqErr.message);
 
+  // 13. Student Video Stories
+  const storyVideoRows = INITIAL_STORY_VIDEOS.map((sv, i) => mapStoryVideoToRow(sv, i));
+  const { error: svErr } = await supabase.from('story_videos').upsert(storyVideoRows, { onConflict: 'id' });
+  if (svErr) console.warn('Story videos seed warning:', svErr.message);
+
   return {
     students: studentRows.length,
     events: eventRows.length,
@@ -1739,5 +1852,6 @@ export const seedInitialDataToSupabase = async (): Promise<{
     jobs: jobRows.length,
     equipments: equipmentRows.length,
     faqs: faqRows.length,
+    storyVideos: storyVideoRows.length,
   };
 };

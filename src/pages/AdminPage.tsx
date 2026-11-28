@@ -31,7 +31,8 @@ import {
   Compass,
   Award,
   Camera,
-  HelpCircle
+  HelpCircle,
+  Film
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -81,6 +82,10 @@ import {
   addFaq,
   updateFaq,
   deleteFaq,
+  fetchStoryVideos,
+  addStoryVideo,
+  updateStoryVideo,
+  deleteStoryVideo,
   uploadMediaFile,
   seedInitialDataToSupabase
 } from '../services/dataService';
@@ -96,7 +101,8 @@ import {
   JobOpening,
   EquipmentItem,
   EquipmentSection,
-  FAQItem
+  FAQItem,
+  StoryVideoItem
 } from '../data/academyData';
 import { PlacementPoster } from '../data/placementPostersData';
 import { StudentHoloCard } from '../components/StudentHoloCard';
@@ -109,6 +115,7 @@ type AdminTab =
   | 'mentors' 
   | 'events' 
   | 'stories' 
+  | 'story_videos'
   | 'blogs' 
   | 'campaigns' 
   | 'jobs' 
@@ -212,6 +219,7 @@ export const AdminPage: React.FC = () => {
   const [equipmentSectionFilter, setEquipmentSectionFilter] = useState<'all' | EquipmentSection>('all');
   const [faqs, setFaqs] = useState<FAQItem[]>([]);
   const [faqCategoryFilter, setFaqCategoryFilter] = useState<string>('All');
+  const [storyVideos, setStoryVideos] = useState<StoryVideoItem[]>([]);
 
   const [loadingData, setLoadingData] = useState(false);
   const [operationMsg, setOperationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -413,6 +421,19 @@ export const AdminPage: React.FC = () => {
     category: 'Courses & Eligibility',
   });
 
+  // 13. Student Video Story Modal
+  const [storyVideoModalOpen, setStoryVideoModalOpen] = useState(false);
+  const [editingStoryVideo, setEditingStoryVideo] = useState<StoryVideoItem | null>(null);
+  const [storyVideoForm, setStoryVideoForm] = useState<Omit<StoryVideoItem, 'id'>>({
+    studentName: '',
+    roleOrBatch: 'Media Master Programme',
+    description: '',
+    instagramHandle: '@',
+    instagramUrl: '',
+    videoUrl: '',
+    posterUrl: '',
+  });
+
   // --------------------------------------------------------------------------
   // Auth listener
   // --------------------------------------------------------------------------
@@ -436,7 +457,7 @@ export const AdminPage: React.FC = () => {
   const loadAllData = async () => {
     setLoadingData(true);
     try {
-      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq, fq] = await Promise.all([
+      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq, fq, sv] = await Promise.all([
         fetchPlacedStudents(),
         fetchEvents(),
         fetchSuccessStories(),
@@ -449,6 +470,7 @@ export const AdminPage: React.FC = () => {
         fetchJobOpenings(),
         fetchEquipments(),
         fetchFaqs(),
+        fetchStoryVideos(),
       ]);
       setStudents(st);
       setEvents(ev);
@@ -462,6 +484,7 @@ export const AdminPage: React.FC = () => {
       setJobs(jo);
       setEquipments(eq);
       setFaqs(fq);
+      setStoryVideos(sv);
     } catch (err: any) {
       console.error(err);
     } finally {
@@ -505,11 +528,11 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleSeedData = async () => {
-    if (!window.confirm('Import all initial academy data (10 courses, 8 mentors, blogs, campaigns, jobs, equipments, FAQs, students) into Supabase?')) return;
+    if (!window.confirm('Import all initial academy data (10 courses, 8 mentors, blogs, campaigns, jobs, equipments, FAQs, story videos, students) into Supabase?')) return;
     setSeeding(true);
     try {
       const counts = await seedInitialDataToSupabase();
-      notify(`Successfully imported: ${counts.programs} courses, ${counts.mentors} mentors, ${counts.blogs} blogs, ${counts.campaigns} campaigns, ${counts.jobs} jobs, ${counts.equipments} equipments, ${counts.faqs} FAQs, ${counts.students} students!`);
+      notify(`Successfully imported: ${counts.programs} courses, ${counts.mentors} mentors, ${counts.blogs} blogs, ${counts.campaigns} campaigns, ${counts.jobs} jobs, ${counts.equipments} equipments, ${counts.faqs} FAQs, ${counts.storyVideos} story videos, ${counts.students} students!`);
       loadAllData();
     } catch (err: any) {
       notify(err.message || 'Import failed', 'error');
@@ -521,7 +544,7 @@ export const AdminPage: React.FC = () => {
   // Upload handler
   const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    folder: 'students' | 'events' | 'gallery' | 'stories' | 'posters' | 'mentors' | 'blogs' | 'campaigns',
+    folder: 'students' | 'events' | 'gallery' | 'stories' | 'posters' | 'mentors' | 'blogs' | 'campaigns' | 'story-videos',
     onSuccess: (url: string) => void
   ) => {
     const file = e.target.files?.[0];
@@ -1197,6 +1220,81 @@ export const AdminPage: React.FC = () => {
   };
 
   // --------------------------------------------------------------------------
+  // 8d. Student Video Stories Handlers
+  // --------------------------------------------------------------------------
+  const handleOpenStoryVideoModal = (sv?: StoryVideoItem) => {
+    if (sv) {
+      setEditingStoryVideo(sv);
+      setStoryVideoForm({
+        studentName: sv.studentName,
+        roleOrBatch: sv.roleOrBatch || '',
+        description: sv.description || '',
+        instagramHandle: sv.instagramHandle || '',
+        instagramUrl: sv.instagramUrl || '',
+        videoUrl: sv.videoUrl,
+        posterUrl: sv.posterUrl || '',
+        sortOrder: sv.sortOrder,
+      });
+    } else {
+      setEditingStoryVideo(null);
+      setStoryVideoForm({
+        studentName: '',
+        roleOrBatch: 'Media Master Programme',
+        description: '',
+        instagramHandle: '@',
+        instagramUrl: '',
+        videoUrl: '',
+        posterUrl: '',
+      });
+    }
+    setStoryVideoModalOpen(true);
+  };
+
+  const handleSaveStoryVideo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const rawHandle = storyVideoForm.instagramHandle.trim();
+    const cleanHandle = rawHandle ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`) : '@lenoracademy';
+    const payload: Omit<StoryVideoItem, 'id'> = {
+      ...storyVideoForm,
+      studentName: storyVideoForm.studentName.trim(),
+      roleOrBatch: storyVideoForm.roleOrBatch?.trim() || '',
+      description: storyVideoForm.description.trim(),
+      instagramHandle: cleanHandle,
+      instagramUrl:
+        storyVideoForm.instagramUrl?.trim() ||
+        `https://instagram.com/${cleanHandle.replace(/^@/, '')}`,
+      videoUrl: storyVideoForm.videoUrl.trim(),
+      posterUrl: storyVideoForm.posterUrl?.trim() || '',
+    };
+
+    try {
+      if (editingStoryVideo) {
+        await updateStoryVideo(editingStoryVideo.id, payload);
+        notify(`Updated story video "${payload.studentName}"`);
+      } else {
+        await addStoryVideo(payload);
+        notify(`Added story video "${payload.studentName}"`);
+      }
+      setStoryVideoModalOpen(false);
+      loadAllData();
+    } catch (err: any) {
+      notify(err.message || 'Save story video failed', 'error');
+    }
+  };
+
+  const handleDeleteStoryVideo = async (sv: StoryVideoItem) => {
+    if (!canDelete) return;
+    if (!window.confirm(`Delete video story "${sv.studentName}"?`)) return;
+    try {
+      await deleteStoryVideo(sv.id);
+      notify(`Deleted video story "${sv.studentName}"`);
+      loadAllData();
+    } catch (err: any) {
+      notify(err.message || 'Delete failed', 'error');
+    }
+  };
+
+  // --------------------------------------------------------------------------
   // 9. Gallery Handlers
   // --------------------------------------------------------------------------
   const handleSaveGallery = async (e: React.FormEvent) => {
@@ -1522,6 +1620,16 @@ export const AdminPage: React.FC = () => {
           >
             <Star className="w-3.5 h-3.5" />
             <span>Stories ({stories.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('story_videos')}
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'story_videos' ? 'bg-white text-black shadow-lg' : 'bg-neutral-900 text-neutral-400 hover:text-white'
+            }`}
+          >
+            <Film className="w-3.5 h-3.5" />
+            <span>Story Videos ({storyVideos.length})</span>
           </button>
 
           <button
@@ -2295,6 +2403,83 @@ export const AdminPage: React.FC = () => {
         })()}
 
         {/* --------------------------------------------------------------------
+            TAB: STUDENT VIDEO STORIES (REELS)
+            -------------------------------------------------------------------- */}
+        {activeTab === 'story_videos' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h2 className="text-xl font-bold">Student Video Stories (Reels)</h2>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Manage vertical student testimonial videos, brief explanations, and Instagram IDs on the Success Stories page.
+                </p>
+              </div>
+              <button
+                onClick={() => handleOpenStoryVideoModal()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black font-extrabold text-xs uppercase tracking-wider hover:bg-neutral-200 transition-colors cursor-pointer shadow-lg shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Video Story</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {storyVideos.map((sv) => (
+                <div key={sv.id} className="rounded-2xl border border-neutral-800 bg-neutral-950 overflow-hidden flex flex-col justify-between">
+                  <div className="aspect-[9/12] bg-black relative overflow-hidden border-b border-neutral-800">
+                    <video
+                      src={sv.videoUrl.includes('#') ? sv.videoUrl : `${sv.videoUrl}#t=0.1`}
+                      poster={sv.posterUrl}
+                      preload="metadata"
+                      controls
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-white">{sv.studentName}</h3>
+                        {sv.roleOrBatch && (
+                          <div className="text-[11px] font-mono text-amber-400">{sv.roleOrBatch}</div>
+                        )}
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-neutral-900 border border-neutral-800 text-[10px] font-mono text-neutral-300">
+                        {sv.instagramHandle || '@lenoracademy'}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-neutral-400 line-clamp-2">{sv.description}</p>
+
+                    <div className="pt-2.5 border-t border-neutral-800 flex items-center justify-between">
+                      <span className="text-[10px] font-mono text-neutral-500">{sv.id}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleOpenStoryVideoModal(sv)}
+                          className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                          title="Edit Video Story"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDeleteStoryVideo(sv)}
+                            className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                            title="Delete Video Story"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* --------------------------------------------------------------------
             TAB: FAQs (FREQUENTLY ASKED QUESTIONS)
             -------------------------------------------------------------------- */}
         {activeTab === 'faqs' && (() => {
@@ -2506,7 +2691,7 @@ export const AdminPage: React.FC = () => {
                     <span>Import All Existing Academy Records to Supabase</span>
                   </h3>
                   <p className="text-xs text-neutral-400 mt-1">
-                    Synchronize all 10 courses, 8 mentors, blogs, campaigns, careers, equipments, FAQs, 17 holographic student cards, and 54 flyers into Supabase in 1 click.
+                    Synchronize all 10 courses, 8 mentors, blogs, campaigns, careers, equipments, FAQs, story videos, 17 holographic student cards, and 54 flyers into Supabase in 1 click.
                   </p>
                 </div>
                 <button
@@ -2516,7 +2701,7 @@ export const AdminPage: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider hover:bg-amber-300 transition-colors shadow-lg cursor-pointer flex items-center gap-2 shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${seeding ? 'animate-spin' : ''}`} />
-                  <span>{seeding ? 'Syncing...' : 'Sync All 12 Sections'}</span>
+                  <span>{seeding ? 'Syncing...' : 'Sync All 13 Sections'}</span>
                 </button>
               </div>
             </div>
@@ -2681,6 +2866,24 @@ CREATE TABLE IF NOT EXISTS public.faqs (
 ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all faqs" ON public.faqs;
 CREATE POLICY "Allow all faqs" ON public.faqs FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS public.story_videos (
+  id TEXT PRIMARY KEY,
+  student_name TEXT NOT NULL,
+  role_or_batch TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  instagram_handle TEXT NOT NULL DEFAULT '',
+  instagram_url TEXT,
+  video_url TEXT NOT NULL,
+  poster_url TEXT,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.story_videos ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all story_videos" ON public.story_videos;
+CREATE POLICY "Allow all story_videos" ON public.story_videos FOR ALL USING (true) WITH CHECK (true);
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
@@ -3690,6 +3893,127 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
               className="px-5 py-2 rounded-xl bg-white text-black font-extrabold text-xs uppercase cursor-pointer"
             >
               {editingFaq ? 'Save Changes' : 'Add FAQ'}
+            </button>
+          </div>
+        </form>
+      </AdminModal>
+
+      {/* ======================================================================
+          MODAL: ADD / EDIT STUDENT VIDEO STORY
+          ====================================================================== */}
+      <AdminModal
+        isOpen={storyVideoModalOpen}
+        onClose={() => setStoryVideoModalOpen(false)}
+        maxWidth="max-w-lg"
+        compactHeader
+        title={
+          <h2 className="text-lg font-black uppercase">
+            {editingStoryVideo ? 'Edit Video Story' : 'Add Student Video Story'}
+          </h2>
+        }
+      >
+        <form onSubmit={handleSaveStoryVideo} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Student Name *</label>
+              <input
+                type="text"
+                required
+                value={storyVideoForm.studentName}
+                onChange={(e) => setStoryVideoForm({ ...storyVideoForm, studentName: e.target.value })}
+                placeholder="e.g. Muhammed Ameen"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Course / Role / Batch</label>
+              <input
+                type="text"
+                value={storyVideoForm.roleOrBatch || ''}
+                onChange={(e) => setStoryVideoForm({ ...storyVideoForm, roleOrBatch: e.target.value })}
+                placeholder="e.g. Media Master Programme"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Instagram ID *</label>
+              <input
+                type="text"
+                required
+                value={storyVideoForm.instagramHandle}
+                onChange={(e) => setStoryVideoForm({ ...storyVideoForm, instagramHandle: e.target.value })}
+                placeholder="@username"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Instagram Link (Optional)</label>
+              <input
+                type="url"
+                value={storyVideoForm.instagramUrl || ''}
+                onChange={(e) => setStoryVideoForm({ ...storyVideoForm, instagramUrl: e.target.value })}
+                placeholder="https://instagram.com/username"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Brief Explanation *</label>
+            <textarea
+              required
+              rows={2}
+              value={storyVideoForm.description}
+              onChange={(e) => setStoryVideoForm({ ...storyVideoForm, description: e.target.value })}
+              placeholder="Short 1–2 line summary of the student's journey..."
+              className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Video URL or Upload MP4 *</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                required
+                value={storyVideoForm.videoUrl}
+                onChange={(e) => setStoryVideoForm({ ...storyVideoForm, videoUrl: e.target.value })}
+                placeholder="/assets/success-videos/IMG_4156.MP4 or https://..."
+                className="flex-1 px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+              />
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-bold text-white cursor-pointer shrink-0">
+                <UploadCloud className="w-3.5 h-3.5" />
+                <span>{uploadingImage ? 'Uploading...' : 'Upload MP4'}</span>
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleFileUpload(e, 'story-videos', (url) =>
+                      setStoryVideoForm((prev) => ({ ...prev, videoUrl: url }))
+                    )
+                  }
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="pt-3 flex justify-end gap-2 border-t border-neutral-800">
+            <button
+              type="button"
+              onClick={() => setStoryVideoModalOpen(false)}
+              className="px-4 py-2 rounded-xl bg-neutral-900 text-xs text-neutral-300 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-white text-black font-extrabold text-xs uppercase cursor-pointer"
+            >
+              {editingStoryVideo ? 'Save Changes' : 'Add Video Story'}
             </button>
           </div>
         </form>

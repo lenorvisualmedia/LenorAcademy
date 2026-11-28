@@ -11,7 +11,8 @@ import {
   fetchCampaigns,
   fetchJobOpenings,
   fetchEquipments,
-  fetchFaqs
+  fetchFaqs,
+  fetchStoryVideos
 } from '../services/dataService';
 import { 
   PLACED_STUDENTS, 
@@ -25,6 +26,7 @@ import {
   JOB_OPENINGS,
   INITIAL_EQUIPMENTS,
   FAQS,
+  INITIAL_STORY_VIDEOS,
   PlacedStudent, 
   EventItem, 
   PastEventGalleryItem, 
@@ -35,7 +37,8 @@ import {
   CampaignItem,
   JobOpening,
   EquipmentItem,
-  FAQItem
+  FAQItem,
+  StoryVideoItem
 } from '../data/academyData';
 import { PLACEMENT_POSTERS, PlacementPoster } from '../data/placementPostersData';
 
@@ -381,4 +384,50 @@ export function useFaqs() {
   }, [refresh]);
 
   return { faqs, loading, error, refresh };
+}
+
+export function useStoryVideos() {
+  const [storyVideos, setStoryVideos] = useState<StoryVideoItem[]>(() => INITIAL_STORY_VIDEOS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await fetchStoryVideos();
+      setStoryVideos(data);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load student video stories');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+
+    let channel: ReturnType<typeof import('../lib/supabase').supabase.channel> | null = null;
+    import('../lib/supabase').then(({ supabase, isSupabaseConfigured }) => {
+      if (!isSupabaseConfigured()) return;
+      channel = supabase
+        .channel('story-videos-realtime')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'story_videos' },
+          () => { refresh(); }
+        )
+        .subscribe();
+    });
+
+    return () => {
+      if (channel) {
+        import('../lib/supabase').then(({ supabase }) => {
+          supabase.removeChannel(channel!);
+        });
+      }
+    };
+  }, [refresh]);
+
+  return { storyVideos, loading, error, refresh };
 }

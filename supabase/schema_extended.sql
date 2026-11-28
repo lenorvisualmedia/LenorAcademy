@@ -161,6 +161,25 @@ ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all faqs" ON public.faqs;
 CREATE POLICY "Allow all faqs" ON public.faqs FOR ALL USING (true) WITH CHECK (true);
 
+-- 13. STUDENT VIDEO STORIES (REELS / TESTIMONIALS)
+CREATE TABLE IF NOT EXISTS public.story_videos (
+  id TEXT PRIMARY KEY,
+  student_name TEXT NOT NULL,
+  role_or_batch TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  instagram_handle TEXT NOT NULL DEFAULT '',
+  instagram_url TEXT,
+  video_url TEXT NOT NULL,
+  poster_url TEXT,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.story_videos ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all story_videos" ON public.story_videos;
+CREATE POLICY "Allow all story_videos" ON public.story_videos FOR ALL USING (true) WITH CHECK (true);
+
 -- ==============================================================================
 -- GRANTS & PERMISSIONS
 -- ==============================================================================

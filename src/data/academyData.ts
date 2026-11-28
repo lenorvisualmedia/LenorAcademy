@@ -123,6 +123,18 @@ export interface SuccessStory {
   imagePosition?: string;
 }
 
+export interface StoryVideoItem {
+  id: string;
+  studentName: string;
+  roleOrBatch?: string;
+  description: string;
+  instagramHandle: string;
+  instagramUrl?: string;
+  videoUrl: string;
+  posterUrl?: string;
+  sortOrder?: number;
+}
+
 export interface JobOpening {
   id: string;
   title: string;
@@ -194,7 +206,8 @@ export const ACADEMY_INFO = {
   phone: "+91 91883 74232",
   email: "lenorvisualmedia@gmail.com",
   admissionsEmail: "admissions@lenoracademy.com",
-  careersEmail: "careers@lenoracademy.com",
+  careersEmail: "career@lenoracademy.com",
+  careersPhone: "+91 88485 64021",
   brochurePath: "/Lenor_Academy_Brochure_2026.pdf",
   instagram: "https://instagram.com/lenoracademy",
   youtube: "https://youtube.com/@lenoracademy",
@@ -2647,4 +2660,60 @@ export const INITIAL_EQUIPMENTS: EquipmentItem[] = [
   { id: 'eq-lab-13', section: 'product_lab', name: 'Hard Foam', brand: '', model: 'White Bounce Board', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 71 },
   { id: 'eq-lab-14', section: 'product_lab', name: 'Clips / Clamps', brand: '', model: 'Backdrop Clamps Grip', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 72 },
   { id: 'eq-lab-15', section: 'product_lab', name: 'Aquarium', brand: '', model: 'High-Speed Water Splash Tank', category: 'Staging, Grip & FX', quantity: 1, sortOrder: 73 },
+];
+
+// --------------------------------------------------------------------
+// STUDENT VIDEO STORIES (REELS / TESTIMONIALS)
+// --------------------------------------------------------------------
+export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
+  {
+    id: 'sv-01',
+    studentName: 'Lenor Graduate Story 01',
+    roleOrBatch: 'Media Master Programme',
+    description: 'From learning camera fundamentals on campus to shooting real commercial projects with confidence.',
+    instagramHandle: '@lenoracademy',
+    instagramUrl: 'https://instagram.com/lenoracademy',
+    videoUrl: '/assets/success-videos/IMG_4156.MP4',
+    sortOrder: 1,
+  },
+  {
+    id: 'sv-02',
+    studentName: 'Lenor Graduate Story 02',
+    roleOrBatch: 'Visual Media Production',
+    description: 'Hands-on studio lighting, multi-cam directing, and post-production workflow that shaped my career.',
+    instagramHandle: '@lenoracademy',
+    instagramUrl: 'https://instagram.com/lenoracademy',
+    videoUrl: '/assets/success-videos/IMG_4157.MP4',
+    sortOrder: 2,
+  },
+  {
+    id: 'sv-03',
+    studentName: 'Lenor Graduate Story 03',
+    roleOrBatch: 'Cinematography & Editing',
+    description: 'Daily practical shoots and mentor feedback helped me transition into a full-time creative role.',
+    instagramHandle: '@lenoracademy',
+    instagramUrl: 'https://instagram.com/lenoracademy',
+    videoUrl: '/assets/success-videos/IMG_4158.MP4',
+    sortOrder: 3,
+  },
+  {
+    id: 'sv-04',
+    studentName: 'Lenor Graduate Story 04',
+    roleOrBatch: 'Media Master Programme',
+    description: 'Access to 70+ cameras, studio strobes, and 180+ editing workstations made every shoot count.',
+    instagramHandle: '@lenoracademy',
+    instagramUrl: 'https://instagram.com/lenoracademy',
+    videoUrl: '/assets/success-videos/IMG_4159.MP4',
+    sortOrder: 4,
+  },
+  {
+    id: 'sv-05',
+    studentName: 'Lenor Graduate Story 05',
+    roleOrBatch: 'Placed Graduate',
+    description: 'How practical training and placement support at Lenor Academy launched my creative journey.',
+    instagramHandle: '@lenoracademy',
+    instagramUrl: 'https://instagram.com/lenoracademy',
+    videoUrl: '/assets/success-videos/IMG_4160.MP4',
+    sortOrder: 5,
+  },
 ];

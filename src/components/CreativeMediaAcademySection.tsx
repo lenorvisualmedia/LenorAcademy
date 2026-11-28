@@ -62,9 +62,14 @@ export const CreativeMediaAcademySection: React.FC = () => {
       <AnimatedContent distance={40} duration={0.8} threshold={0.1} once={false}>
         {/* Header Row: Title & Circular Navigation Arrows */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6">
-          <h2 className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase text-white tracking-tight leading-[0.95]">
-            A Creative Media<br />Academy
-          </h2>
+          <div className="max-w-4xl">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase text-white tracking-tight leading-[1.02]">
+              Build Your Creative Career at Kerala&apos;s Professional Photography &amp; Media Academy
+            </h1>
+            <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-neutral-300 font-light max-w-3xl leading-relaxed">
+              Learn Photography, Videography, Cinematography, Film Making and Editing through hands-on professional training at Lenor Academy.
+            </p>
+          </div>
 
           <div className="flex items-center gap-3 self-end sm:self-auto pb-2">
             <button

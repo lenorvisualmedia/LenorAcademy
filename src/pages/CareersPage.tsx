@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, Mail, Send, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Mail, Phone, Send, X } from 'lucide-react';
 import { JobOpening, ACADEMY_INFO } from '../data/academyData';
 import { useJobOpenings } from '../hooks/useAcademyData';
 import { AnimatedContent } from '../components/AnimatedContent';
@@ -22,6 +22,13 @@ export const CareersPage: React.FC<CareersPageProps> = ({
   const [applicantEmail, setApplicantEmail] = useState('');
   const [portfolioLink, setPortfolioLink] = useState('');
   const [appliedSuccess, setAppliedSuccess] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyCareerEmail = () => {
+    navigator.clipboard?.writeText(ACADEMY_INFO.careersEmail).catch(() => {});
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2500);
+  };
 
   const handleReset = () => {
     setAppliedSuccess(false);
@@ -70,7 +77,10 @@ export const CareersPage: React.FC<CareersPageProps> = ({
                 </div>
                 <h3 className="h1 text-2xl text-black mb-2">Application Submitted!</h3>
                 <p className="text-sm text-neutral-700 max-w-xs mb-6">
-                  Thank you, {applicantName}. Our academic dean will review your portfolio for the <strong>{selectedJob.title}</strong> role and reach out to {applicantEmail}.
+                  Thank you, {applicantName}. Our academic dean will review your portfolio for the <strong>{selectedJob.title}</strong> role and reach out to {applicantEmail}. For urgent queries, contact{' '}
+                  <a href={`mailto:${ACADEMY_INFO.careersEmail}`} className="font-bold underline text-black">{ACADEMY_INFO.careersEmail}</a>{' '}
+                  or{' '}
+                  <a href={`tel:${ACADEMY_INFO.careersPhone.replace(/\s+/g, '')}`} className="font-bold underline text-black">{ACADEMY_INFO.careersPhone}</a>.
                 </p>
                 <button onClick={handleReset} className="btn w-full !h-10 text-xs bg-black text-white hover:bg-neutral-800">
                   Done
@@ -331,22 +341,58 @@ export const CareersPage: React.FC<CareersPageProps> = ({
           ))}
         </AnimatedContent>
 
-        {/* Speculative inquiry */}
+        {/* Speculative inquiry & Direct Hiring Desk */}
         <AnimatedContent distance={40} duration={0.75} threshold={0.15}>
-          <div className="mt-12 p-8 rounded-2xl !bg-white !text-black border border-neutral-200 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="mt-12 p-8 rounded-2xl !bg-white !text-black border border-neutral-200 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <h4 className="font-black text-lg text-black">Don't see your specific role?</h4>
+              <h4 className="font-black text-lg text-black">Staff &amp; Faculty Hiring Desk</h4>
               <p className="text-xs sm:text-sm text-neutral-700 font-light mt-1">
-                We are constantly scouting visionary guest mentors, masterclass leads, and lab technicians.
+                We are constantly scouting visionary teachers, guest mentors, masterclass leads, and lab technicians.
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-700">
+                <button
+                  type="button"
+                  onClick={handleCopyCareerEmail}
+                  className="inline-flex items-center gap-1.5 font-bold text-black hover:underline cursor-pointer"
+                  title="Copy career email"
+                >
+                  {copiedEmail ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-neutral-600" />
+                  )}
+                  <span>{copiedEmail ? 'Copied career@lenoracademy.com!' : ACADEMY_INFO.careersEmail}</span>
+                </button>
+                <a
+                  href={`tel:${ACADEMY_INFO.careersPhone.replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-1.5 font-bold text-black hover:underline"
+                >
+                  <Phone className="w-3.5 h-3.5 text-neutral-700" />
+                  <span>{ACADEMY_INFO.careersPhone}</span>
+                </a>
+              </div>
             </div>
-            <a
-              href={`mailto:${ACADEMY_INFO.careersEmail}`}
-              className="btn btn-dark !h-10 !px-5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5 !bg-black !text-white hover:!bg-neutral-800 shadow-sm"
-            >
-              <Mail className="w-3.5 h-3.5 !text-white" />
-              <span className="!text-white">Email Portfolio to Careers</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={`https://wa.me/${ACADEMY_INFO.careersPhone.replace(/[^0-9]/g, '')}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn ghost !h-10 !px-5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5 !border-black/25 !text-black hover:!border-black hover:!bg-black/5"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call / WhatsApp HR</span>
+              </a>
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ACADEMY_INFO.careersEmail)}&su=${encodeURIComponent('Faculty / Staff Application - Lenor Academy')}`}
+                target="_blank"
+                rel="noreferrer"
+                onClick={handleCopyCareerEmail}
+                className="btn btn-dark !h-10 !px-5 text-xs font-bold whitespace-nowrap flex items-center gap-1.5 !bg-black !text-white hover:!bg-neutral-800 shadow-sm cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5 !text-white" />
+                <span className="!text-white">Email Portfolio</span>
+              </a>
+            </div>
           </div>
         </AnimatedContent>
       </section>

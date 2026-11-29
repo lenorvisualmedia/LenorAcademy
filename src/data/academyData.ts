@@ -199,7 +199,7 @@ export const ACADEMY_INFO = {
       id: "ernakulam",
       name: "Ernakulam Branch",
       location: "Madavana, Ernakulam (Kochi), Kerala",
-      address: "Madavana, Ernakulam, Kochi, Kerala",
+      address: "Madavana Pallinada Stop, Madavana-Panangad PWD Road, Panangad, Kochi, Kerala 682506",
       role: "City branch connected directly to transit hubs with verified PG and hostel facilities."
     }
   ],

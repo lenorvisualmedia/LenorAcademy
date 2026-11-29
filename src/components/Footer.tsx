@@ -42,7 +42,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 <MapPin className="w-4 h-4 text-white shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-white block">Ernakulam Branch:</strong>
-                  <span>Madavana, Ernakulam (Kochi), Kerala</span>
+                  <span>Madavana Pallinada Stop, Panangad, Kochi, Kerala 682506</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">

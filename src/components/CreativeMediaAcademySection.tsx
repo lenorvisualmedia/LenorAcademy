@@ -143,7 +143,7 @@ export const CreativeMediaAcademySection: React.FC = () => {
               Ernakulam Branch & Admissions
             </div>
             <p className="mt-3 text-sm sm:text-base font-light text-[#e6e6e6] leading-relaxed max-w-lg">
-              <strong>Madavana, Ernakulam (Kochi):</strong> Town campus with direct transport & verified PG links.<br />
+              <strong>Madavana Pallinada Stop, Panangad, Ernakulam (Kochi) 682506:</strong> Town campus with direct transport & verified PG links.<br />
               <span className="text-white font-medium">+91 91883 74232</span> ·{' '}
               <a
                 href="https://www.lenoracademy.com"

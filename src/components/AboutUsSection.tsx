@@ -916,7 +916,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                     Kochi Campus
                   </h3>
                   <p className="text-xs text-neutral-600 mt-0.5">
-                    Madavana, Ernakulam (Kochi), Kerala
+                    Madavana Pallinada Stop, Madavana–Panangad PWD Road, Panangad, Ernakulam (Kochi), Kerala 682506
                   </p>
                 </div>
                 <a

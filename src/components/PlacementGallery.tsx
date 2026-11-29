@@ -133,7 +133,7 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-[0.2em] uppercase text-emerald-400 mb-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Verified Records · 54+ Placed Students
+            Verified Records · Placed Students
           </div>
           <h2 className={`h1 text-3xl sm:text-5xl font-black uppercase tracking-tight ${isLight ? 'text-black' : 'text-white'}`}>
             {title}
@@ -148,7 +148,7 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
             to="/placement"
             className="btn ghost !h-11 !px-5 text-xs flex items-center gap-2 self-start md:self-auto !border-emerald-500/40 !text-emerald-400 hover:!bg-emerald-500/10 shrink-0"
           >
-            <span>View All 54 Placed Students</span>
+            <span>View All Placements</span>
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         )}

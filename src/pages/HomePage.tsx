@@ -126,15 +126,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenEnrol, onOpenBrochure 
                 <h2 className="h1 text-4xl sm:text-6xl text-black mt-2">
                   Where our<br />students work
                 </h2>
-                <p className="mt-2 text-sm text-neutral-600 max-w-lg">
-                  Over 54+ verified student placements across wedding studios, commercial production houses, advertising agencies, and Gulf media networks.
-                </p>
               </div>
               <Link
                 to="/placement"
                 className="btn ghost !h-11 !px-5 text-xs flex items-center gap-2 self-start md:self-auto !border-black/30 !text-black hover:!bg-black/5"
               >
-                <span>View All 54 Placements</span>
+                <span>View All Placements</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>

@@ -69,11 +69,15 @@ export const StudentVideoStories: React.FC = () => {
     ? activeVideo.instagramHandle.startsWith('@')
       ? activeVideo.instagramHandle
       : `@${activeVideo.instagramHandle}`
-    : '@lenoracademy';
+    : '@lenor_academy';
 
   const instagramHref =
-    activeVideo.instagramUrl ||
-    `https://instagram.com/${normalizedHandle.replace(/^@/, '')}`;
+    activeVideo.instagramUrl &&
+    !activeVideo.instagramUrl.includes('instagram.com/lenoracademy')
+      ? activeVideo.instagramUrl
+      : normalizedHandle === '@lenor_academy'
+        ? 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z'
+        : `https://instagram.com/${normalizedHandle.replace(/^@/, '')}`;
 
   const videoSrcWithPreview = activeVideo.posterUrl
     ? activeVideo.videoUrl

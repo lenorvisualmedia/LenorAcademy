@@ -141,6 +141,16 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                   Admissions 2027
                 </Link>
               </li>
+              <li>
+                <Link to="/malappuram" className="text-[#a9a9a9] hover:text-white transition-colors block">
+                  Malappuram Campus
+                </Link>
+              </li>
+              <li>
+                <Link to="/kochi" className="text-[#a9a9a9] hover:text-white transition-colors block">
+                  Kochi Campus
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -177,13 +187,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
               </li>
               <li>
                 <a
-                  href="https://instagram.com"
+                  href={ACADEMY_INFO.instagram}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[#a9a9a9] hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <Instagram className="w-3.5 h-3.5 opacity-60" />
-                  <span>@lenoracademy</span>
+                  <span>@lenor_academy</span>
                 </a>
               </li>
             </ul>

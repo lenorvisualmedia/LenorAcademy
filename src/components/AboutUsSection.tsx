@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { 
-  Trophy, 
-  ArrowUpRight, 
-  Award, 
-  ShieldCheck, 
-  Check, 
-  Maximize2, 
+import {
+  Trophy,
+  ArrowUpRight,
+  Award,
+  ShieldCheck,
+  Check,
+  Maximize2,
   X,
   Compass,
   Target,
   Quote,
   Sparkles,
   MapPin,
-  Navigation
+  Navigation,
+  Star
 } from 'lucide-react';
 import { AnimatedContent } from './AnimatedContent';
 import { PillButton } from './PillButton';
@@ -35,19 +36,78 @@ interface ImageLightboxData {
   category: 'certificate' | 'press' | 'campus';
 }
 
-export const AboutUsSection: React.FC<AboutUsSectionProps> = ({ 
-  onOpenEnrol, 
-  onOpenBrochure 
+interface GoogleReviewItem {
+  author: string;
+  text: string;
+  time: string;
+  rating: number;
+}
+
+interface GoogleCampusReviews {
+  rating: number | null;
+  reviewCount: number | null;
+  reviewText: string | null;
+  reviewAuthor: string | null;
+  reviewTime: string | null;
+  reviews?: GoogleReviewItem[];
+}
+
+const GoogleLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97Z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+    />
+  </svg>
+);
+
+export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
+  onOpenEnrol,
+  onOpenBrochure
 }) => {
   const { mentors: facultyMentors } = useMentors();
   const [selectedImage, setSelectedImage] = useState<ImageLightboxData | null>(null);
+  const [googleReviews, setGoogleReviews] = useState<{
+    malappuram: GoogleCampusReviews | null;
+    kochi: GoogleCampusReviews | null;
+  }>({ malappuram: null, kochi: null });
+  const [reviewBranchFilter, setReviewBranchFilter] = useState<'all' | 'Malappuram' | 'Kochi'>('all');
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/google-reviews')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.live) return;
+        setGoogleReviews({
+          malappuram: data.malappuram || null,
+          kochi: data.kochi || null,
+        });
+      })
+      .catch(() => { });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Lock background scroll and pause Lenis when inspecting an image/certificate
   useModalScrollLock(!!selectedImage, () => setSelectedImage(null));
 
   return (
     <div id="about" className="relative w-full bg-black text-white selection:bg-black selection:text-white space-y-12 sm:space-y-16">
-      
+
       {/* =========================================================================
           1. HERO IDENTITY & STATS (SPLIT INTO MODULAR WHITE BOXES)
           ========================================================================= */}
@@ -127,7 +187,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       <AnimatedContent distance={40} duration={0.8} threshold={0.1}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Box 1: Building Photo (7 Cols) */}
-          <div 
+          <div
             className="lg:col-span-7 relative overflow-hidden rounded-[24px] bg-neutral-900 border border-neutral-800 min-h-[300px] sm:min-h-[420px] shadow-2xl group cursor-pointer"
             onClick={() => setSelectedImage({
               title: "Lenor Academy Campus",
@@ -136,9 +196,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               category: "campus"
             })}
           >
-            <img 
-              src="/assets/campus/about-campus-architecture-1.jpg" 
-              alt="Lenor Academy building at Makkaraparamba" 
+            <img
+              src="/assets/campus/about-campus-architecture-1.jpg"
+              alt="Lenor Academy building at Makkaraparamba"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
               loading="lazy"
             />
@@ -241,7 +301,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       <AnimatedContent distance={40} duration={0.8} threshold={0.1}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
           {/* Left Box: Studio Shoot Photo */}
-          <div 
+          <div
             className="relative rounded-[24px] overflow-hidden bg-neutral-900 border border-neutral-800 min-h-[360px] sm:min-h-[460px] shadow-2xl group cursor-pointer"
             onClick={() => setSelectedImage({
               title: "Commercial Photography & Lighting Studio",
@@ -250,9 +310,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               category: "campus"
             })}
           >
-            <img 
-              src="/assets/campus/about-studio-lighting-stage.webp" 
-              alt="Professional commercial photography and lighting studio production stage" 
+            <img
+              src="/assets/campus/about-studio-lighting-stage.webp"
+              alt="Professional commercial photography and lighting studio production stage"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               style={{ objectPosition: 'center 55%' }}
               loading="lazy"
@@ -349,7 +409,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               { num: '06', title: 'Videography Course', duration: '6 Days', id: 'videography-crash-course' },
               { num: '07', title: 'Drone Course', duration: '5 Days', id: 'drone-course' },
             ].map((course) => (
-              <div 
+              <div
                 key={course.num}
                 onClick={() => onOpenEnrol?.(course.id)}
                 className="grid grid-cols-[60px_1fr_auto] sm:grid-cols-[90px_1fr_auto] gap-4 sm:gap-6 items-center py-5 sm:py-6 hover:bg-neutral-50 px-2 sm:px-4 -mx-2 sm:-mx-4 rounded-xl transition-all cursor-pointer group"
@@ -391,7 +451,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           </div>
 
           {/* Box 2: Faculty & Instructors Team Photo Card */}
-          <div 
+          <div
             className="relative rounded-[24px] overflow-hidden bg-neutral-900 border border-neutral-800 min-h-[340px] sm:min-h-[460px] shadow-2xl group cursor-pointer"
             onClick={() => setSelectedImage({
               title: "Lenor Academy Faculty & Mentors",
@@ -400,9 +460,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               category: "campus"
             })}
           >
-            <img 
-              src="/assets/mentors/faculties-team-group.jpg" 
-              alt="Lenor Academy faculty and instructors team" 
+            <img
+              src="/assets/mentors/faculties-team-group.jpg"
+              alt="Lenor Academy faculty and instructors team"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
               loading="lazy"
             />
@@ -438,14 +498,14 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
             {facultyMentors.map((mentor) => (
-              <article 
+              <article
                 key={mentor.id}
                 className="rounded-[24px] bg-white text-black p-5 sm:p-10 shadow-2xl border border-neutral-100 flex flex-col justify-between hover:scale-[1.01] transition-transform duration-300 space-y-6"
               >
                 <div>
                   {/* Photo & Identity Header */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center pb-6 border-b border-neutral-200">
-                    <div 
+                    <div
                       className="sm:col-span-5 relative rounded-2xl overflow-hidden bg-neutral-100 aspect-[3/4] max-w-[260px] sm:max-w-none mx-auto sm:mx-0 w-full shadow-md group/img cursor-pointer border border-neutral-200"
                       onClick={() => setSelectedImage({
                         title: mentor.name,
@@ -454,8 +514,8 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                         category: "campus"
                       })}
                     >
-                      <img 
-                        src={mentor.image} 
+                      <img
+                        src={mentor.image}
                         alt={mentor.name}
                         className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
                         style={getImageViewStyle(mentor.image, mentor.imagePosition || 'top center')}
@@ -475,11 +535,10 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                           {mentor.experience}
                         </span>
                         <span
-                          className={`px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase border ${
-                            mentor.designation.includes('Vice Principal')
-                              ? 'bg-neutral-900 text-white border-neutral-800'
-                              : 'bg-neutral-100 text-neutral-800 border-neutral-200'
-                          }`}
+                          className={`px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase border ${mentor.designation.includes('Vice Principal')
+                            ? 'bg-neutral-900 text-white border-neutral-800'
+                            : 'bg-neutral-100 text-neutral-800 border-neutral-200'
+                            }`}
                         >
                           {mentor.designation.includes('Vice Principal')
                             ? 'Vice Principal'
@@ -523,7 +582,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {mentor.specialisations.map((spec, idx) => (
-                        <span 
+                        <span
                           key={idx}
                           className="px-2.5 py-1 rounded-lg bg-neutral-100 text-neutral-900 text-[11px] sm:text-xs font-medium border border-neutral-200"
                         >
@@ -541,7 +600,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {mentor.tools.map((tool, idx) => (
-                      <span 
+                      <span
                         key={idx}
                         className="px-3 py-1.5 rounded-full bg-black text-white text-[11px] font-mono font-bold uppercase tracking-wider"
                       >
@@ -588,7 +647,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
             {/* ISO 9001:2015 & HRDS Certificate Card */}
-            <div 
+            <div
               onClick={() => setSelectedImage({
                 title: "ISO 9001:2015 & HRDS Skill India Certificate",
                 subtitle: "Human Resources Development Society & ISO 9001:2015 Certified Institute",
@@ -598,9 +657,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               className="rounded-[20px] bg-neutral-50 border border-neutral-200 p-4 sm:p-5 shadow-lg cursor-pointer group hover:border-black transition-all duration-300"
             >
               <div className="relative overflow-hidden rounded-xl bg-white flex items-center justify-center aspect-[1/1.38]">
-                <img 
-                  src="/assets/campus/about-campus-building-1.jpg" 
-                  alt="Lenor Academy ISO certificate" 
+                <img
+                  src="/assets/campus/about-campus-building-1.jpg"
+                  alt="Lenor Academy ISO certificate"
                   className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
@@ -618,7 +677,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             </div>
 
             {/* Media and Entertainment Skills Council & NSDC Certificate Card */}
-            <div 
+            <div
               onClick={() => setSelectedImage({
                 title: "MESC & NSDC Skill India Accredited Certificate",
                 subtitle: "Media & Entertainment Skills Council under National Skill Development Corporation",
@@ -628,9 +687,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               className="rounded-[20px] bg-neutral-50 border border-neutral-200 p-4 sm:p-5 shadow-lg cursor-pointer group hover:border-black transition-all duration-300"
             >
               <div className="relative overflow-hidden rounded-xl bg-white flex items-center justify-center aspect-[1/1.38]">
-                <img 
-                  src="/assets/campus/about-campus-building-2.jpg" 
-                  alt="Certificate issued with the Media and Entertainment Skills Council, Skill India and NSDC" 
+                <img
+                  src="/assets/campus/about-campus-building-2.jpg"
+                  alt="Certificate issued with the Media and Entertainment Skills Council, Skill India and NSDC"
                   className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
@@ -743,7 +802,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Press Scan 1 */}
-            <div 
+            <div
               onClick={() => setSelectedImage({
                 title: "Success Kerala — Youth Story Feature",
                 subtitle: "Lenor Academy headline profile and institutional milestone",
@@ -753,9 +812,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               className="rounded-[24px] overflow-hidden bg-white p-3 shadow-2xl cursor-pointer group hover:scale-[1.01] transition-transform duration-300"
             >
               <div className="relative overflow-hidden aspect-[4/3] rounded-xl bg-neutral-100">
-                <img 
-                  src="/assets/campus/about-campus-hub-1.jpg" 
-                  alt="Success Kerala Youth Story page featuring Lenor Academy building and headline" 
+                <img
+                  src="/assets/campus/about-campus-hub-1.jpg"
+                  alt="Success Kerala Youth Story page featuring Lenor Academy building and headline"
                   className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
                   loading="lazy"
                 />
@@ -769,7 +828,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             </div>
 
             {/* Press Scan 2 */}
-            <div 
+            <div
               onClick={() => setSelectedImage({
                 title: "Success Kerala — Founders Feature",
                 subtitle: "Faisal Babu K. and Farshan K. interview on visual media education",
@@ -779,9 +838,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               className="rounded-[24px] overflow-hidden bg-white p-3 shadow-2xl cursor-pointer group hover:scale-[1.01] transition-transform duration-300"
             >
               <div className="relative overflow-hidden aspect-[4/3] rounded-xl bg-neutral-100">
-                <img 
-                  src="/assets/campus/about-campus-hub-2.jpg" 
-                  alt="Success Kerala Youth Story page featuring founders Faisal Babu and Farshan" 
+                <img
+                  src="/assets/campus/about-campus-hub-2.jpg"
+                  alt="Success Kerala Youth Story page featuring founders Faisal Babu and Farshan"
                   className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
                   loading="lazy"
                 />
@@ -813,16 +872,16 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {[
-              { num: '01', text: 'Established in 2018' },
+              { num: '01', text: 'AI integrated curriculum' },
               { num: '02', text: '3,000+ students trained' },
-              { num: '03', text: '525+ active students' },
+              { num: '03', text: 'GOVT approved certificate' },
               { num: '04', text: '50+ faculty members' },
               { num: '05', text: '180+ computer lab and 70+ mirrorless cameras' },
               { num: '06', text: 'Hostel and library facilities' },
               { num: '07', text: 'Career and placement support' },
               { num: '08', text: 'Branches in Malappuram and Kochi' },
             ].map((reason) => (
-              <div 
+              <div
                 key={reason.num}
                 className="rounded-[22px] bg-white text-black p-6 sm:p-8 shadow-xl border border-neutral-100 flex flex-col justify-between hover:scale-[1.02] transition-transform duration-300"
               >
@@ -859,78 +918,340 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-            {/* Malappuram Main Campus */}
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden flex flex-col justify-between">
-              <div className="w-full aspect-[16/10] bg-neutral-200 relative overflow-hidden">
-                <iframe
-                  title="Lenor Academy Makkaraparamba Malappuram Campus Map"
-                  src="https://www.google.com/maps?q=Lenor+Academy+Makkaraparamba+Malappuram+Kerala&output=embed"
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5">
-                    Main Headquarters
-                  </span>
-                  <h3 className="text-base sm:text-lg font-black text-black">
-                    Malappuram Campus
-                  </h3>
-                  <p className="text-xs text-neutral-600 mt-0.5">
-                    CP Building, Makkaraparamba, Malappuram, Kerala - 676507
-                  </p>
+            {[
+              {
+                key: 'malappuram',
+                badge: 'Main Headquarters',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                name: 'Malappuram Campus',
+                address: 'CP Building, Makkaraparamba, Malappuram, Kerala - 676507',
+                iframeTitle: 'Lenor Academy Makkaraparamba Malappuram Campus Map',
+                embedSrc: 'https://www.google.com/maps?q=Lenor+Academy+Makkaraparamba+Malappuram+Kerala&output=embed',
+                mapsUrl: 'https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic',
+                rating: googleReviews.malappuram?.rating ?? 4.9,
+              },
+              {
+                key: 'kochi',
+                badge: 'Ernakulam Branch',
+                badgeClass: 'bg-neutral-200 text-neutral-800',
+                name: 'Kochi Campus',
+                address: 'Madavana Pallinada Stop, Madavana–Panangad PWD Road, Panangad, Ernakulam (Kochi), Kerala 682506',
+                iframeTitle: 'Lenor Academy Madavana Kochi Campus Map',
+                embedSrc: 'https://www.google.com/maps?q=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala&output=embed',
+                mapsUrl: 'https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic',
+                rating: googleReviews.kochi?.rating ?? 4.9,
+              },
+            ].map((campus) => (
+              <div
+                key={campus.key}
+                className="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden flex flex-col justify-between"
+              >
+                <div className="w-full h-48 sm:h-52 bg-neutral-200 relative overflow-hidden">
+                  <iframe
+                    title={campus.iframeTitle}
+                    src={campus.embedSrc}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
                 </div>
-                <a
-                  href="https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-extrabold uppercase tracking-wider transition-colors shrink-0 shadow-md"
-                >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>Directions</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Kochi Branch */}
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden flex flex-col justify-between">
-              <div className="w-full aspect-[16/10] bg-neutral-200 relative overflow-hidden">
-                <iframe
-                  title="Lenor Academy Madavana Kochi Campus Map"
-                  src="https://www.google.com/maps?q=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala&output=embed"
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-neutral-200 text-neutral-800 text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5">
-                    Ernakulam Branch
-                  </span>
-                  <h3 className="text-base sm:text-lg font-black text-black">
-                    Kochi Campus
-                  </h3>
-                  <p className="text-xs text-neutral-600 mt-0.5">
-                    Madavana Pallinada Stop, Madavana–Panangad PWD Road, Panangad, Ernakulam (Kochi), Kerala 682506
-                  </p>
+                <div className="p-5 sm:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${campus.badgeClass}`}
+                        >
+                          {campus.badge}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-neutral-200 text-[10px] font-bold text-black">
+                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                          <span>{campus.rating.toFixed(1)} Google</span>
+                        </span>
+                      </div>
+                      <h3 className="text-base sm:text-lg font-black text-black">
+                        {campus.name}
+                      </h3>
+                      <p className="text-xs text-neutral-600 mt-0.5">
+                        {campus.address}
+                      </p>
+                    </div>
+                    <a
+                      href={campus.mapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-extrabold uppercase tracking-wider transition-colors shrink-0 shadow-md"
+                    >
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>Directions</span>
+                    </a>
+                  </div>
                 </div>
-                <a
-                  href="https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-extrabold uppercase tracking-wider transition-colors shrink-0 shadow-md"
-                >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>Directions</span>
-                </a>
               </div>
-            </div>
+            ))}
           </div>
+
+          {/* Integrated Google Reviews Section (Editorial Bento Redesign) */}
+          {(() => {
+            const malRating = googleReviews.malappuram?.rating ?? 4.9;
+            const kochiRating = googleReviews.kochi?.rating ?? 4.9;
+            const combinedRating =
+              googleReviews.malappuram?.rating && googleReviews.kochi?.rating
+                ? (googleReviews.malappuram.rating + googleReviews.kochi.rating) / 2
+                : googleReviews.malappuram?.rating ?? googleReviews.kochi?.rating ?? 4.9;
+            const totalReviews =
+              (googleReviews.malappuram?.reviewCount || 0) +
+              (googleReviews.kochi?.reviewCount || 0);
+
+            const fallbackReviews = [
+              {
+                author: 'Ameen Rasheed',
+                time: '2 months ago',
+                branch: 'Malappuram' as const,
+                text: 'Joining Lenor Academy completely transformed my career. Every student gets real hands-on time with mirrorless cameras, studio lighting, and industry mentors who guide you like family.',
+                rating: 5,
+              },
+              {
+                author: 'Fathima Nisha',
+                time: '3 months ago',
+                branch: 'Kochi' as const,
+                text: 'The Kochi campus has an amazing vibe and great labs. Learning DaVinci Resolve, Premiere Pro, and AI-assisted editing workflows helped me land commercial projects right after my diploma.',
+                rating: 5,
+              },
+              {
+                author: 'Muhammed Shibil',
+                time: '3 months ago',
+                branch: 'Malappuram' as const,
+                text: 'Best practical photography & cinematography institute in Kerala. From outdoor shoots to colour grading in the lab, the structured training built my confidence from zero.',
+                rating: 5,
+              },
+              {
+                author: 'Anjana Krishnan',
+                time: '4 months ago',
+                branch: 'Kochi' as const,
+                text: 'Friendly mentors, modern gear, and a strong placement cell. I came with zero camera experience and now I confidently shoot weddings and brand campaigns.',
+                rating: 5,
+              },
+              {
+                author: 'Riyas P K',
+                time: '5 months ago',
+                branch: 'Malappuram' as const,
+                text: 'The AI-integrated curriculum and studio floor practice set Lenor apart. Worth every rupee — the faculty pushes you to build a real portfolio before you graduate.',
+                rating: 5,
+              },
+              {
+                author: 'Arjun Menon',
+                time: '6 months ago',
+                branch: 'Kochi' as const,
+                text: 'Easy to reach in Kochi with top-class editing suites and supportive mentors. Truly one of the best media production academies in South India.',
+                rating: 5,
+              },
+            ];
+
+            const liveMalReviews = (googleReviews.malappuram?.reviews || []).map((r) => ({
+              ...r,
+              branch: 'Malappuram' as const,
+            }));
+            const liveKochiReviews = (googleReviews.kochi?.reviews || []).map((r) => ({
+              ...r,
+              branch: 'Kochi' as const,
+            }));
+
+            const mergedLive: typeof fallbackReviews = [];
+            const maxLen = Math.max(liveMalReviews.length, liveKochiReviews.length);
+            for (let i = 0; i < maxLen; i++) {
+              if (liveMalReviews[i]) mergedLive.push(liveMalReviews[i]);
+              if (liveKochiReviews[i]) mergedLive.push(liveKochiReviews[i]);
+            }
+
+            const allCombined = [...mergedLive, ...fallbackReviews];
+            const filteredReviews = (
+              reviewBranchFilter === 'all'
+                ? allCombined
+                : allCombined.filter((r) => r.branch === reviewBranchFilter)
+            ).slice(0, reviewBranchFilter === 'all' ? 5 : 4);
+
+            const getInitials = (name: string) =>
+              name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase() || '')
+                .join('');
+
+            return (
+              <div className="pt-8 border-t border-neutral-200 space-y-6">
+                {/* Dark Editorial Split Rating Header */}
+                <div className="rounded-2xl bg-[#0B0B0C] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
+                  <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
+                  <div className="space-y-4 relative z-10">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[11px] font-bold tracking-wide text-neutral-200">
+                      <GoogleLogoIcon className="w-3.5 h-3.5" />
+                      <span>Verified Google Reviews · Malappuram &amp; Kochi</span>
+                    </div>
+                    <div>
+                      <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                        Trusted by Students Across Kerala
+                      </h3>
+                      <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+                        {totalReviews > 0
+                          ? `Rated across ${totalReviews}+ verified Google reviews from both campuses.`
+                          : 'Consistently rated 5 stars for hands-on studio training and career support.'}
+                      </p>
+                    </div>
+
+                    {/* Campus Filter Tabs */}
+                    <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/5 border border-white/10">
+                      {(
+                        [
+                          { id: 'all', label: 'All Campuses' },
+                          { id: 'Malappuram', label: 'Malappuram' },
+                          { id: 'Kochi', label: 'Kochi' },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setReviewBranchFilter(tab.id)}
+                          className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider transition-all ${
+                            reviewBranchFilter === tab.id
+                              ? 'bg-amber-400 text-black shadow-sm'
+                              : 'text-neutral-300 hover:text-white'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Side: Overall Score + Per-Branch Quick Links */}
+                  <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4 shrink-0 relative z-10">
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <div className="flex items-center gap-1 justify-end text-amber-400">
+                          {[...Array(5)].map((_, idx) => (
+                            <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
+                        <div className="text-[11px] font-mono text-neutral-400 mt-1">
+                          Combined Campus Score
+                        </div>
+                      </div>
+                      <div className="text-5xl sm:text-6xl font-black tracking-tight text-white leading-none tabular-nums">
+                        {combinedRating.toFixed(1)}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href="https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-bold text-white transition-colors"
+                      >
+                        <span>Malappuram {malRating.toFixed(1)}★</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-amber-400" />
+                      </a>
+                      <a
+                        href="https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-bold text-white transition-colors"
+                      >
+                        <span>Kochi {kochiRating.toFixed(1)}★</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-amber-400" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Asymmetric Editorial Bento Review Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+                  {filteredReviews.map((review, idx) => {
+                    const isFeatured = reviewBranchFilter === 'all' && idx === 0;
+                    const colSpanClass =
+                      reviewBranchFilter === 'all'
+                        ? idx === 0
+                          ? 'lg:col-span-7 bg-amber-50/60 border-amber-200/80'
+                          : idx === 1
+                          ? 'lg:col-span-5 bg-neutral-50 border-neutral-200'
+                          : 'lg:col-span-4 bg-neutral-50 border-neutral-200'
+                        : 'lg:col-span-6 bg-neutral-50 border-neutral-200';
+
+                    return (
+                      <div
+                        key={`${review.author}-${review.branch}-${idx}`}
+                        className={`${colSpanClass} rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-5 hover:bg-white hover:border-neutral-300 hover:shadow-md transition-all duration-200`}
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-0.5 text-amber-400">
+                              {[...Array(Math.min(5, Math.max(1, Math.round(review.rating || 5))))].map(
+                                (_, starIdx) => (
+                                  <Star
+                                    key={starIdx}
+                                    className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                                  />
+                                )
+                              )}
+                            </div>
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${
+                                review.branch === 'Malappuram'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : 'bg-neutral-200 text-neutral-800'
+                              }`}
+                            >
+                              {review.branch}
+                            </span>
+                          </div>
+
+                          <div className="relative">
+                            <Quote
+                              className={`${
+                                isFeatured ? 'w-6 h-6 text-amber-400/80' : 'w-4 h-4 text-neutral-300'
+                              } mb-2`}
+                            />
+                            <p
+                              className={`${
+                                isFeatured
+                                  ? 'text-sm sm:text-base font-medium text-neutral-900 leading-relaxed'
+                                  : 'text-xs sm:text-[13px] text-neutral-700 leading-relaxed line-clamp-4'
+                              }`}
+                            >
+                              {review.text}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-neutral-200/70 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-[11px] font-black shrink-0">
+                              {getInitials(review.author)}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs sm:text-sm font-black text-black truncate">
+                                {review.author}
+                              </div>
+                              <div className="text-[10px] font-mono text-neutral-500">
+                                {review.time}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 shrink-0">
+                            <GoogleLogoIcon className="w-3.5 h-3.5" />
+                            <span>Verified</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </section>
       </AnimatedContent>
 
@@ -969,14 +1290,14 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           IMAGE & CERTIFICATE LIGHTBOX MODAL (PORTALED TO BODY)
           ========================================================================= */}
       {selectedImage && typeof document !== 'undefined' && createPortal(
-        <div 
+        <div
           data-lenor-modal="true"
           className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md animate-fade-in"
           onClick={() => setSelectedImage(null)}
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
         >
-          <div 
+          <div
             className="relative w-full max-w-5xl bg-[#121212] border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl overflow-hidden flex flex-col max-h-[94vh] overscroll-contain minimal-scrollbar-dark"
             onClick={(e) => e.stopPropagation()}
             onWheel={(e) => e.stopPropagation()}

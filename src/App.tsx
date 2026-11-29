@@ -19,6 +19,7 @@ const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.B
 const CampaignsPage = lazy(() => import('./pages/CampaignsPage').then(m => ({ default: m.CampaignsPage })));
 const SuccessStoriesPage = lazy(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
 const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
+const LocationPage = lazy(() => import('./pages/LocationPage').then(m => ({ default: m.LocationPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
 
 // Lazy-load heavy modals so their JS is only fetched when opened
@@ -188,6 +189,30 @@ function AppShell() {
                       <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
                         <CareersPage
                           onOpenEnrol={() => handleOpenEnrol('media-master')}
+                          onOpenBrochure={handleOpenBrochure}
+                        />
+                      </div>
+                    }
+                  />
+                  <Route
+                    path="/malappuram"
+                    element={
+                      <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
+                        <LocationPage
+                          branch="malappuram"
+                          onOpenEnrol={handleOpenEnrol}
+                          onOpenBrochure={handleOpenBrochure}
+                        />
+                      </div>
+                    }
+                  />
+                  <Route
+                    path="/kochi"
+                    element={
+                      <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
+                        <LocationPage
+                          branch="kochi"
+                          onOpenEnrol={handleOpenEnrol}
                           onOpenBrochure={handleOpenBrochure}
                         />
                       </div>

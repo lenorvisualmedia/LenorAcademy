@@ -209,7 +209,7 @@ export const ACADEMY_INFO = {
   careersEmail: "career@lenoracademy.com",
   careersPhone: "+91 88485 64021",
   brochurePath: "/Lenor_Academy_Brochure_2026.pdf",
-  instagram: "https://instagram.com/lenoracademy",
+  instagram: "https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z",
   youtube: "https://youtube.com/@lenoracademy",
   accreditations: [
     "National Skill Development Corporation (NSDC)",
@@ -2480,6 +2480,18 @@ export const FAQS: FAQItem[] = [
     category: "Courses & Eligibility",
     question: "How does seat booking work, and why are seats limited?",
     answer: "We strictly cap batch sizes to approximately 28–30 students. This ensures optimal equipment access: roughly 1 camera for every 3–4 students during shoots, and 1 dedicated high-end PC per student during editing sessions. Because equipment ratios are strictly maintained, seats fill up quickly. Advance seat booking guarantees your slot in the upcoming batch."
+  },
+  {
+    id: "faq-best-kerala-ml",
+    category: "Courses & Eligibility",
+    question: "Which is the best photography & videography institute in Kerala? (കേരളത്തിലെ ഏറ്റവും മികച്ച ഫോട്ടോഗ്രാഫി അക്കാദമി ഏതാണ്?)",
+    answer: "Lenor Academy is one of Kerala's leading practical photography, videography, cinematography, and video editing institutes with campuses in Makkaraparamba (Malappuram) and Madavana, Panangad (Kochi). Students train hands-on with 73+ mirrorless & cinema cameras, 180+ editing workstations, and receive NSDC & MESC certification plus 100% placement assurance on flagship programmes. (മലപ്പുറത്തും കൊച്ചിയിലും പ്രായോഗിക പരിശീലനത്തോടെ ഫോട്ടോഗ്രാഫി, വീഡിയോഗ്രാഫി, വീഡിയോ എഡിറ്റിംഗ്, സിനിമാറ്റോഗ്രഫി കോഴ്സുകൾ പഠിക്കാൻ ലെനോർ അക്കാദമി മികച്ച തിരഞ്ഞെടുപ്പാണ്.)"
+  },
+  {
+    id: "faq-after-12th-careers",
+    category: "Placement & Career",
+    question: "Can I join photography & media courses after 12th, and what jobs will I get? (പ്ലസ് ടു കഴിഞ്ഞ് ഫോട്ടോഗ്രാഫി പഠിച്ചാൽ എന്തെല്ലാം ജോലികൾ ലഭിക്കും?)",
+    answer: "Yes! After 12th (Plus Two), students can join our 1-Year Media Master Programme, 6-Month Visual Media Production, or 3-Month specialized courses. Graduates work as Commercial & Wedding Photographers, Cinematographers, Video Editors (Premiere Pro & DaVinci Resolve), Colorists, Motion Designers, and Creative Studio Founders across Kerala, Bengaluru, Mumbai, and the Gulf (UAE, Qatar, Oman)."
   }
 ];
 
@@ -2671,8 +2683,8 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     studentName: 'Lenor Graduate Story 01',
     roleOrBatch: 'Media Master Programme',
     description: 'From learning camera fundamentals on campus to shooting real commercial projects with confidence.',
-    instagramHandle: '@lenoracademy',
-    instagramUrl: 'https://instagram.com/lenoracademy',
+    instagramHandle: '@lenor_academy',
+    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
     videoUrl: '/assets/success-videos/IMG_4156.MP4',
     sortOrder: 1,
   },
@@ -2681,8 +2693,8 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     studentName: 'Lenor Graduate Story 02',
     roleOrBatch: 'Visual Media Production',
     description: 'Hands-on studio lighting, multi-cam directing, and post-production workflow that shaped my career.',
-    instagramHandle: '@lenoracademy',
-    instagramUrl: 'https://instagram.com/lenoracademy',
+    instagramHandle: '@lenor_academy',
+    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
     videoUrl: '/assets/success-videos/IMG_4157.MP4',
     sortOrder: 2,
   },
@@ -2691,8 +2703,8 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     studentName: 'Lenor Graduate Story 03',
     roleOrBatch: 'Cinematography & Editing',
     description: 'Daily practical shoots and mentor feedback helped me transition into a full-time creative role.',
-    instagramHandle: '@lenoracademy',
-    instagramUrl: 'https://instagram.com/lenoracademy',
+    instagramHandle: '@lenor_academy',
+    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
     videoUrl: '/assets/success-videos/IMG_4158.MP4',
     sortOrder: 3,
   },
@@ -2701,8 +2713,8 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     studentName: 'Lenor Graduate Story 04',
     roleOrBatch: 'Media Master Programme',
     description: 'Access to 70+ cameras, studio strobes, and 180+ editing workstations made every shoot count.',
-    instagramHandle: '@lenoracademy',
-    instagramUrl: 'https://instagram.com/lenoracademy',
+    instagramHandle: '@lenor_academy',
+    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
     videoUrl: '/assets/success-videos/IMG_4159.MP4',
     sortOrder: 4,
   },
@@ -2711,8 +2723,8 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     studentName: 'Lenor Graduate Story 05',
     roleOrBatch: 'Placed Graduate',
     description: 'How practical training and placement support at Lenor Academy launched my creative journey.',
-    instagramHandle: '@lenoracademy',
-    instagramUrl: 'https://instagram.com/lenoracademy',
+    instagramHandle: '@lenor_academy',
+    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
     videoUrl: '/assets/success-videos/IMG_4160.MP4',
     sortOrder: 5,
   },

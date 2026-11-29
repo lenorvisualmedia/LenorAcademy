@@ -49,7 +49,7 @@ export const WhatsAppFloatingButton: React.FC = () => {
       rel="noreferrer"
       aria-label="Chat on WhatsApp for course details"
       title="WhatsApp for Course Details"
-      className={`fixed z-40 right-4 bottom-24 lg:right-6 lg:bottom-6 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-black border border-black/20 shadow-[0_10px_30px_rgba(0,0,0,0.45)] flex items-center justify-center hover:bg-black hover:text-white hover:border-white/40 hover:scale-105 active:scale-95 transition-all duration-300 group ${
+      className={`fixed z-40 right-4 bottom-24 lg:right-6 lg:bottom-6 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white border border-[#1ebe5d] shadow-[0_10px_30px_rgba(37,211,102,0.35)] flex items-center justify-center hover:bg-[#1ebe5d] hover:scale-105 active:scale-95 transition-all duration-300 group ${
         visible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >

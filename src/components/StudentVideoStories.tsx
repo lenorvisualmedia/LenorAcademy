@@ -88,13 +88,13 @@ export const StudentVideoStories: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-2">
             <span className="w-5 h-[1.5px] bg-amber-600 inline-block" />
-            <span>Real People, Real Results</span>
+            <span>From late-night sparks to daylight careers.</span>
           </div>
           <h2 className="h1 text-3xl sm:text-5xl font-black text-black tracking-tight leading-[1.05]">
             Hear It From Our Students.
           </h2>
           <p className="text-xs sm:text-base text-neutral-600 font-light mt-3 leading-relaxed">
-            Watch their journeys — from beginners with a camera to confident media professionals.
+            Turn what you love into what you do.
           </p>
         </div>
 

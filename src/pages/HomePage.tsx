@@ -14,6 +14,7 @@ import { usePlacedStudents } from '../hooks/useAcademyData';
 import { PlacementGallery } from '../components/PlacementGallery';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AccreditationBanner } from '../components/AccreditationBanner';
+import { StudentVideoStories } from '../components/StudentVideoStories';
 
 interface HomePageProps {
   onOpenEnrol: (programId?: string) => void;
@@ -110,6 +111,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenEnrol, onOpenBrochure 
 
       {/* SCROLL-DRIVEN JOURNEY TIMELINE WITH DYNAMIC DRAWING LINE & BIDIRECTIONAL REVEAL */}
       <ScrollJourney />
+
+      {/* STUDENT VIDEO STORIES ("HEAR IT FROM OUR STUDENTS") */}
+      <StudentVideoStories />
 
       {/* STOP 08: PLACEMENT SHOWCASE TEASER WITH PLACED STUDENTS POSTERS & HOLOGRAPHIC CARDS */}
       <AnimatedContent distance={50} duration={0.8} threshold={0.1}>

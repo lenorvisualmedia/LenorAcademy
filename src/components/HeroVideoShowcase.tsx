@@ -259,6 +259,16 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         vid.currentTime = 0;
       }
 
+      // On mobile (< 768px), call play() synchronously inside the gesture before GSAP animations
+      // so iPhone Low Power Mode does not expire the user-gesture token.
+      if (window.innerWidth < 768) {
+        vid.play().then(() => {
+          playRejectedRef.current = false;
+        }).catch(() => {
+          playRejectedRef.current = true;
+        });
+      }
+
       const triggerPlay = () => {
         if (hasCompletedRef.current || isPlayingRef.current) return;
         isPlayingRef.current = true;
@@ -332,6 +342,16 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
     const onTouchStart = (e: TouchEvent) => {
       if (hasCompletedRef.current || window.scrollY > 15) return;
       touchStartYRef.current = e.touches[0].clientY;
+
+      // Mobile Low Power Mode unlock: retry play() synchronously on touch
+      if (window.innerWidth < 768 && isLoadedRef.current) {
+        const vid = getActiveVideo();
+        if (vid && (playRejectedRef.current || (isPlayingRef.current && vid.paused))) {
+          vid.play().then(() => {
+            playRejectedRef.current = false;
+          }).catch(() => {});
+        }
+      }
     };
 
     const onTouchMove = (e: TouchEvent) => {

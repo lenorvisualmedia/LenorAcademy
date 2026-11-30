@@ -928,7 +928,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 iframeTitle: 'Lenor Academy Makkaraparamba Malappuram Campus Map',
                 embedSrc: 'https://www.google.com/maps?q=Lenor+Academy+Makkaraparamba+Malappuram+Kerala&output=embed',
                 mapsUrl: 'https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic',
-                rating: googleReviews.malappuram?.rating ?? 4.9,
+                rating: googleReviews.malappuram?.rating ?? 5.0,
               },
               {
                 key: 'kochi',
@@ -939,7 +939,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 iframeTitle: 'Lenor Academy Madavana Kochi Campus Map',
                 embedSrc: 'https://www.google.com/maps?q=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala&output=embed',
                 mapsUrl: 'https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic',
-                rating: googleReviews.kochi?.rating ?? 4.9,
+                rating: googleReviews.kochi?.rating ?? 5.0,
               },
             ].map((campus) => (
               <div
@@ -994,12 +994,12 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           {/* Integrated Google Reviews Section (Editorial Bento Redesign) */}
           {(() => {
-            const malRating = googleReviews.malappuram?.rating ?? 4.9;
-            const kochiRating = googleReviews.kochi?.rating ?? 4.9;
+            const malRating = googleReviews.malappuram?.rating ?? 5.0;
+            const kochiRating = googleReviews.kochi?.rating ?? 5.0;
             const combinedRating =
               googleReviews.malappuram?.rating && googleReviews.kochi?.rating
                 ? (googleReviews.malappuram.rating + googleReviews.kochi.rating) / 2
-                : googleReviews.malappuram?.rating ?? googleReviews.kochi?.rating ?? 4.9;
+                : googleReviews.malappuram?.rating ?? googleReviews.kochi?.rating ?? 5.0;
             const totalReviews =
               (googleReviews.malappuram?.reviewCount || 0) +
               (googleReviews.kochi?.reviewCount || 0);

@@ -229,6 +229,27 @@ export const ScrollExpand: React.FC<ScrollExpandProps> = ({
     };
   }, [applyProgress, useWindowScroll]);
 
+  // Mobile-only (< 768px): unlock paused video on first touch for iPhone Low Power Mode
+  useEffect(() => {
+    if (mediaType !== 'video' || typeof window === 'undefined' || window.innerWidth >= 768) return;
+    const vid = mediaRef.current as HTMLVideoElement | null;
+    if (!vid) return;
+
+    const unlockMobileVideo = () => {
+      if (vid.paused) {
+        vid.play().catch(() => {});
+      }
+    };
+
+    window.addEventListener('touchstart', unlockMobileVideo, { once: true, passive: true });
+    window.addEventListener('click', unlockMobileVideo, { once: true, passive: true });
+
+    return () => {
+      window.removeEventListener('touchstart', unlockMobileVideo);
+      window.removeEventListener('click', unlockMobileVideo);
+    };
+  }, [mediaType, src]);
+
   const media =
     mediaType === 'video' ? (
       <video

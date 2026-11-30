@@ -65,17 +65,25 @@ export const StudentVideoStories: React.FC = () => {
     }
   };
 
-  const normalizedHandle = activeVideo.instagramHandle
-    ? activeVideo.instagramHandle.startsWith('@')
-      ? activeVideo.instagramHandle
-      : `@${activeVideo.instagramHandle}`
-    : '@lenor_academy';
+  const rawHandle = activeVideo.instagramHandle?.trim();
+  const isOfficialAcademyHandle =
+    !rawHandle ||
+    rawHandle.toLowerCase() === '@lenoracademy' ||
+    rawHandle.toLowerCase() === 'lenoracademy' ||
+    rawHandle.toLowerCase() === '@lenor_academy' ||
+    rawHandle.toLowerCase() === 'lenor_academy';
+
+  const normalizedHandle = isOfficialAcademyHandle
+    ? '@lenor_academy'
+    : rawHandle.startsWith('@')
+      ? rawHandle
+      : `@${rawHandle}`;
 
   const instagramHref =
     activeVideo.instagramUrl &&
     !activeVideo.instagramUrl.includes('instagram.com/lenoracademy')
       ? activeVideo.instagramUrl
-      : normalizedHandle === '@lenor_academy'
+      : isOfficialAcademyHandle
         ? 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z'
         : `https://instagram.com/${normalizedHandle.replace(/^@/, '')}`;
 

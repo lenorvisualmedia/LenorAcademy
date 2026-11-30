@@ -181,9 +181,9 @@ export const StudentVideoStories: React.FC = () => {
                 </button>
               </div>
 
-              {/* Center/Bottom Play-Pause Glass Control */}
+              {/* Center Play-Pause Glass Control */}
               <div
-                className={`absolute inset-0 flex items-end justify-center pb-8 transition-opacity duration-300 ${
+                className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
                   isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'
                 }`}
               >

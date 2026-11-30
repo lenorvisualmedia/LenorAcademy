@@ -29,11 +29,13 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
   const [hasStarted, setHasStarted] = useState(false);
   const [isSkipping, setIsSkipping] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isEndingFrame, setIsEndingFrame] = useState(false);
 
   const isPlayingRef = useRef(false);
   const isStartingRef = useRef(false);
   const isFastSkippingRef = useRef(false);
   const hasCompletedRef = useRef(false);
+  const isEndingFrameRef = useRef(false);
   const isLoadedRef = useRef(false);
   const scrollIntensityRef = useRef(0);
   const currentRateRef = useRef(1.0);
@@ -228,6 +230,11 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
             // Fallback to lower supported rate on strict browsers
             vid.playbackRate = Math.min(safeRate, 4.0);
           }
+        }
+
+        if (vid.duration && !isEndingFrameRef.current && vid.currentTime >= vid.duration - 2.3) {
+          isEndingFrameRef.current = true;
+          setIsEndingFrame(true);
         }
 
         const finishOffset = isFastSkippingRef.current ? 0.18 : 0.45;
@@ -465,6 +472,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       window.dispatchEvent(new CustomEvent('lenor-hero-reset'));
 
       hasCompletedRef.current = false;
+      isEndingFrameRef.current = false;
       isFastSkippingRef.current = false;
       isStartingRef.current = false;
       isPlayingRef.current = true;
@@ -473,6 +481,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       currentRateRef.current = 1.0;
       setIsSkipping(false);
       setIsCompleted(false);
+      setIsEndingFrame(false);
       setHasStarted(true);
 
       attachScrollInterceptors();
@@ -677,7 +686,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         preload="auto"
         muted
         playsInline
-        className="block md:hidden w-full h-full object-contain pointer-events-none transform-gpu will-change-transform"
+        className={`block md:hidden w-full h-full object-contain transition-transform duration-700 ease-out ${isEndingFrame || isCompleted ? 'scale-100' : 'scale-[1.22]'} pointer-events-none transform-gpu will-change-transform`}
       />
 
       {/* 2. Desktop Landscape Video (>= 768px) */}

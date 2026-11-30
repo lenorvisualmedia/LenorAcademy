@@ -12,6 +12,7 @@ export interface PlacementPoster {
   isGulf?: boolean;
   posterImage: string;
   highlight?: string;
+  instagram?: string;
 }
 
 export const PLACEMENT_POSTERS: PlacementPoster[] = [

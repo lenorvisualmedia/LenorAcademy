@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Sparkles, CheckCircle2, ShieldCheck, Award, CreditCard, Laptop } from 'lucide-react';
 import { Program, ACADEMY_INFO } from '../data/academyData';
 import { usePrograms } from '../hooks/useAcademyData';
@@ -20,6 +20,30 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
   // Track selected course: default to the flagship 'media-master' course
   const [selectedId, setSelectedId] = useState<string>('media-master');
   const [filterCategory, setFilterCategory] = useState<string>('All');
+
+  useEffect(() => {
+    const handleSelectProgram = (e: Event) => {
+      const programId = (e as CustomEvent<{ programId?: string }>).detail?.programId;
+      if (!programId) return;
+      setFilterCategory('All');
+      setSelectedId(programId);
+
+      // Wait a tick for 'All' filter render, then scroll directly to the selected course card
+      setTimeout(() => {
+        const cardEl =
+          document.getElementById(`program-card-${programId}`) ||
+          document.getElementById('programmes');
+        if (!cardEl) return;
+        if ((window as any).__lenis) {
+          (window as any).__lenis.scrollTo(cardEl, { offset: -96, duration: 0.9 });
+        } else {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
+    };
+    window.addEventListener('lenor-select-program', handleSelectProgram);
+    return () => window.removeEventListener('lenor-select-program', handleSelectProgram);
+  }, []);
 
   const filterTabs = [
     { label: `All Programmes (${programs.length})`, value: 'All' },
@@ -95,6 +119,7 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
             return (
               <div
                 key={prog.id}
+                id={`program-card-${prog.id}`}
                 onClick={() => setSelectedId(prog.id)}
                 className={`cursor-pointer rounded-3xl p-5 sm:p-10 flex flex-col justify-between transition-all duration-300 relative select-none ${
                   isSelected

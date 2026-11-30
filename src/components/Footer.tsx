@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Download, Phone, MapPin, ArrowUpRight, Instagram } from 'lucide-react';
 import { ACADEMY_INFO } from '../data/academyData';
 
@@ -8,7 +8,27 @@ interface FooterProps {
   onOpenEnrol: () => void;
 }
 
+const FOOTER_PROGRAMMES = [
+  { id: 'media-master', label: 'Media Master (1 Year)' },
+  { id: 'visual-media-production', label: 'Visual Media (6 Months)' },
+  { id: 'media-designing-editing', label: 'Design & Editing (6 Months)' },
+  { id: 'diploma-graphic-designing', label: 'Graphic Designing (3 Months)' },
+  { id: 'professional-editing-course', label: 'Professional Editing (3 Months)' },
+  { id: 'drone-course', label: 'Drone Course (5 Days)' },
+];
+
 export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) => {
+  const navigate = useNavigate();
+
+  const handleSelectProgramme = (programId: string) => {
+    const el = document.getElementById('programmes');
+    if (el) {
+      window.dispatchEvent(new CustomEvent('lenor-select-program', { detail: { programId } }));
+    } else {
+      navigate('/#programmes');
+    }
+  };
+
   return (
     <footer className="mt-20 border-t border-white/10 bg-black overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-16">
@@ -74,36 +94,17 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
           <div>
             <div className="eye mb-4 text-[#8a8a8a]">Programmes</div>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/#programmes" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Media Master (1 Year)
-                </Link>
-              </li>
-              <li>
-                <Link to="/#programmes" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Visual Media (6 Months)
-                </Link>
-              </li>
-              <li>
-                <Link to="/#programmes" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Design & Editing (6 Months)
-                </Link>
-              </li>
-              <li>
-                <Link to="/#programmes" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Graphic Designing (3 Months)
-                </Link>
-              </li>
-              <li>
-                <Link to="/#programmes" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Professional Editing (3 Months)
-                </Link>
-              </li>
-              <li>
-                <Link to="/#programmes" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Drone Course (5 Days)
-                </Link>
-              </li>
+              {FOOTER_PROGRAMMES.map((prog) => (
+                <li key={prog.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProgramme(prog.id)}
+                    className="text-[#a9a9a9] hover:text-white transition-colors block text-left cursor-pointer"
+                  >
+                    {prog.label}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 

@@ -407,6 +407,7 @@ export const AdminPage: React.FC = () => {
     isGulf: false,
     posterImage: '',
     highlight: '',
+    instagram: '',
   });
 
   // 11. Equipment Modal
@@ -4847,6 +4848,17 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
                     className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">Instagram Handle (Optional)</label>
+                <input
+                  type="text"
+                  value={posterForm.instagram || ''}
+                  onChange={(e) => setPosterForm({ ...posterForm, instagram: e.target.value })}
+                  placeholder="@student_handle or https://instagram.com/..."
+                  className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+                />
               </div>
 
               <div>

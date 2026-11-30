@@ -719,6 +719,7 @@ export interface PlacementPosterRow {
   is_gulf: boolean;
   poster_image: string;
   highlight?: string | null;
+  instagram?: string | null;
   created_at?: string;
 }
 
@@ -733,6 +734,7 @@ const mapRowToPoster = (row: PlacementPosterRow): PlacementPoster => ({
   isGulf: row.is_gulf,
   posterImage: row.poster_image,
   highlight: row.highlight || undefined,
+  instagram: row.instagram || undefined,
 });
 
 export const fetchPlacementPosters = async (): Promise<PlacementPoster[]> => {
@@ -797,6 +799,7 @@ export const addPlacementPoster = async (poster: Omit<PlacementPoster, 'id'> & {
     is_gulf: !!newPoster.isGulf,
     poster_image: newPoster.posterImage,
     highlight: newPoster.highlight || null,
+    ...(newPoster.instagram?.trim() ? { instagram: newPoster.instagram.trim() } : {}),
   };
 
   const { data, error } = await supabase

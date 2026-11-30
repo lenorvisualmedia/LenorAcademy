@@ -14,7 +14,8 @@ import {
   Sparkles,
   CheckCircle2,
   Globe,
-  Award
+  Award,
+  Instagram
 } from 'lucide-react';
 import { PlacementPoster } from '../data/placementPostersData';
 import { usePlacementPosters } from '../hooks/useAcademyData';
@@ -412,6 +413,33 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
                       {selectedPoster.category}
                     </div>
                   </div>
+
+                  {selectedPoster.instagram && (
+                    <div>
+                      <div className="text-[11px] font-mono uppercase text-neutral-400 font-bold tracking-wider">
+                        Instagram
+                      </div>
+                      <a
+                        href={
+                          selectedPoster.instagram.startsWith('http')
+                            ? selectedPoster.instagram
+                            : `https://instagram.com/${selectedPoster.instagram.replace(/^@/, '')}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-pink-400 hover:text-pink-300 mt-0.5"
+                      >
+                        <Instagram className="w-4 h-4" />
+                        <span>
+                          {selectedPoster.instagram.startsWith('http')
+                            ? 'View Instagram Profile'
+                            : selectedPoster.instagram.startsWith('@')
+                            ? selectedPoster.instagram
+                            : `@${selectedPoster.instagram}`}
+                        </span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
 

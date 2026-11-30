@@ -32,7 +32,9 @@ import {
   Award,
   Camera,
   HelpCircle,
-  Film
+  Film,
+  Inbox,
+  Download
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -87,7 +89,12 @@ import {
   updateStoryVideo,
   deleteStoryVideo,
   uploadMediaFile,
-  seedInitialDataToSupabase
+  seedInitialDataToSupabase,
+  getEnrolments,
+  updateEnrolmentStatus,
+  deleteEnrolment,
+  EnrolmentRecord,
+  EnrolmentStatus
 } from '../services/dataService';
 import { 
   PlacedStudent, 
@@ -123,6 +130,7 @@ type AdminTab =
   | 'faqs'
   | 'gallery' 
   | 'posters' 
+  | 'enrolments'
   | 'setup';
 
 interface AdminModalProps {
@@ -220,6 +228,8 @@ export const AdminPage: React.FC = () => {
   const [faqs, setFaqs] = useState<FAQItem[]>([]);
   const [faqCategoryFilter, setFaqCategoryFilter] = useState<string>('All');
   const [storyVideos, setStoryVideos] = useState<StoryVideoItem[]>([]);
+  const [enrolments, setEnrolments] = useState<EnrolmentRecord[]>([]);
+  const [enrolmentFilter, setEnrolmentFilter] = useState<'all' | EnrolmentStatus>('all');
 
   const [loadingData, setLoadingData] = useState(false);
   const [operationMsg, setOperationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -457,7 +467,7 @@ export const AdminPage: React.FC = () => {
   const loadAllData = async () => {
     setLoadingData(true);
     try {
-      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq, fq, sv] = await Promise.all([
+      const [st, ev, sc, gl, po, pr, me, bl, ca, jo, eq, fq, sv, enr] = await Promise.all([
         fetchPlacedStudents(),
         fetchEvents(),
         fetchSuccessStories(),
@@ -471,6 +481,7 @@ export const AdminPage: React.FC = () => {
         fetchEquipments(),
         fetchFaqs(),
         fetchStoryVideos(),
+        getEnrolments(),
       ]);
       setStudents(st);
       setEvents(ev);
@@ -485,6 +496,7 @@ export const AdminPage: React.FC = () => {
       setEquipments(eq);
       setFaqs(fq);
       setStoryVideos(sv);
+      setEnrolments(enr);
     } catch (err: any) {
       console.error(err);
     } finally {
@@ -1702,6 +1714,16 @@ export const AdminPage: React.FC = () => {
             <span>Flyers ({posters.length})</span>
           </button>
 
+          <button
+            onClick={() => setActiveTab('enrolments')}
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'enrolments' ? 'bg-emerald-400 text-black shadow-lg' : 'bg-neutral-900 text-emerald-400 hover:text-white'
+            }`}
+          >
+            <Inbox className="w-3.5 h-3.5" />
+            <span>Enrolments ({enrolments.length})</span>
+          </button>
+
           {canDelete && (
             <button
               onClick={() => setActiveTab('setup')}
@@ -2675,6 +2697,179 @@ export const AdminPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* --------------------------------------------------------------------
+            TAB: STUDENT ENROLMENTS & LEADS
+            -------------------------------------------------------------------- */}
+        {activeTab === 'enrolments' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {(['all', 'new', 'contacted', 'enrolled', 'archived'] as const).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setEnrolmentFilter(status)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      enrolmentFilter === status
+                        ? 'bg-white text-black'
+                        : 'bg-neutral-900 text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    {status === 'all'
+                      ? `All (${enrolments.length})`
+                      : `${status} (${enrolments.filter((e) => e.status === status).length})`}
+                  </button>
+                ))}
+              </div>
+
+              {enrolments.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const headers = ['Name', 'Phone', 'Email', 'Programme', 'Campus', 'Hostel', 'EMI', 'Status', 'Submitted At'];
+                    const rows = enrolments.map((e) => [
+                      e.name,
+                      e.phone,
+                      e.email,
+                      e.programName,
+                      e.campus === 'ernakulam' ? 'Kochi' : 'Malappuram',
+                      e.needHostel ? 'Yes' : 'No',
+                      e.needEMI ? 'Yes' : 'No',
+                      e.status,
+                      e.createdAt,
+                    ]);
+                    const csv = [headers, ...rows]
+                      .map((r) => r.map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','))
+                      .join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `lenor-enrolments-${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export CSV</span>
+                </button>
+              )}
+            </div>
+
+            {enrolments.filter((e) => enrolmentFilter === 'all' || e.status === enrolmentFilter).length === 0 ? (
+              <div className="p-10 rounded-3xl bg-neutral-950 border border-neutral-800 text-center space-y-2">
+                <Inbox className="w-8 h-8 text-neutral-600 mx-auto" />
+                <div className="text-sm font-bold text-white">No student applications yet</div>
+                <p className="text-xs text-neutral-400">
+                  New student applications submitted via the Enrol form will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {enrolments
+                  .filter((e) => {
+                    const matchesFilter = enrolmentFilter === 'all' || e.status === enrolmentFilter;
+                    const q = searchQuery.trim().toLowerCase();
+                    const matchesSearch =
+                      !q ||
+                      e.name.toLowerCase().includes(q) ||
+                      e.phone.toLowerCase().includes(q) ||
+                      e.programName.toLowerCase().includes(q);
+                    return matchesFilter && matchesSearch;
+                  })
+                  .map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-5 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="text-base font-black text-white">{item.name}</div>
+                          <div className="text-xs text-amber-400 font-bold mt-0.5">{item.programName}</div>
+                        </div>
+                        <select
+                          value={item.status}
+                          onChange={async (e) => {
+                            const nextStatus = e.target.value as EnrolmentStatus;
+                            await updateEnrolmentStatus(item.id, nextStatus);
+                            setEnrolments((prev) =>
+                              prev.map((x) => (x.id === item.id ? { ...x, status: nextStatus } : x))
+                            );
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-neutral-900 border border-neutral-700 text-xs font-bold text-white uppercase cursor-pointer"
+                        >
+                          <option value="new">New</option>
+                          <option value="contacted">Contacted</option>
+                          <option value="enrolled">Enrolled</option>
+                          <option value="archived">Archived</option>
+                        </select>
+                      </div>
+
+                      <div className="text-xs text-neutral-300 space-y-1">
+                        <div>
+                          <strong>Phone:</strong>{' '}
+                          <a href={`tel:${item.phone}`} className="text-emerald-400 hover:underline">
+                            {item.phone}
+                          </a>{' '}
+                          ·{' '}
+                          <a
+                            href={`https://wa.me/${item.phone.replace(/[^0-9]/g, '')}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[#25D366] hover:underline"
+                          >
+                            WhatsApp ↗
+                          </a>
+                        </div>
+                        {item.email && (
+                          <div>
+                            <strong>Email:</strong> {item.email}
+                          </div>
+                        )}
+                        <div>
+                          <strong>Campus:</strong>{' '}
+                          {item.campus === 'ernakulam' ? 'Kochi (Madavana)' : 'Malappuram (Makkaraparamba)'}
+                        </div>
+                        <div className="flex items-center gap-2 pt-1 flex-wrap">
+                          {item.needHostel && (
+                            <span className="px-2 py-0.5 rounded-full bg-neutral-800 text-[10px] font-bold text-neutral-200">
+                              Hostel Requested
+                            </span>
+                          )}
+                          {item.needEMI && (
+                            <span className="px-2 py-0.5 rounded-full bg-neutral-800 text-[10px] font-bold text-neutral-200">
+                              Bajaj EMI
+                            </span>
+                          )}
+                          <span className="text-[10px] text-neutral-500">
+                            {new Date(item.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+
+                      {canDelete && (
+                        <div className="pt-2 border-t border-neutral-800/80 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await deleteEnrolment(item.id);
+                              setEnrolments((prev) => prev.filter((x) => x.id !== item.id));
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-red-400 hover:text-red-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         )}
 

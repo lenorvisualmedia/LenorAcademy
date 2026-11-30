@@ -216,14 +216,16 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
           targetRate = skipTargetRateRef.current;
           currentRateRef.current += (targetRate - currentRateRef.current) * 0.35;
         } else {
-          scrollIntensityRef.current *= 0.92;
+          scrollIntensityRef.current = Math.min(scrollIntensityRef.current * 0.92, 160);
           if (scrollIntensityRef.current < 0.01) scrollIntensityRef.current = 0;
-          targetRate = Math.min(Math.max(1.0, 1.0 + scrollIntensityRef.current * 0.015), 3.5);
-          currentRateRef.current += (targetRate - currentRateRef.current) * 0.22;
+          const maxBoostRate = checkIsMobile() ? 2.25 : 3.5;
+          targetRate = Math.min(Math.max(1.0, 1.0 + scrollIntensityRef.current * 0.012), maxBoostRate);
+          currentRateRef.current += (targetRate - currentRateRef.current) * 0.2;
         }
 
         const safeRate = Math.min(Math.max(1.0, Number(currentRateRef.current.toFixed(2))), 8.0);
-        if (Math.abs(vid.playbackRate - safeRate) > 0.03) {
+        const rateThreshold = checkIsMobile() ? 0.25 : 0.08;
+        if (Math.abs(vid.playbackRate - safeRate) >= rateThreshold) {
           try {
             vid.playbackRate = safeRate;
           } catch {
@@ -323,9 +325,9 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
       }
 
       if (isPlayingRef.current) {
-        scrollIntensityRef.current += Math.abs(delta);
+        scrollIntensityRef.current = Math.min(scrollIntensityRef.current + Math.abs(delta), 160);
         const vid = getActiveVideo();
-        if (vid && (playRejectedRef.current || vid.paused)) {
+        if (vid && playRejectedRef.current) {
           const dur = (vid.duration && !isNaN(vid.duration) && vid.duration > 0) ? vid.duration : 10.0;
           const step = Math.max(0.08, Math.abs(delta) * 0.012);
           try {

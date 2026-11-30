@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, CheckCircle2, Sparkles, Phone, Mail, User, MapPin, Building, Home, CreditCard } from 'lucide-react';
+import { X, CheckCircle2, Sparkles, Phone, Mail, User, MapPin, Building, Home, CreditCard, MessageCircle } from 'lucide-react';
 import { ACADEMY_INFO } from '../data/academyData';
 import { usePrograms } from '../hooks/useAcademyData';
 import { useModalScrollLock } from '../utils/modalScrollLock';
+import { submitEnrolment } from '../services/dataService';
 
 interface EnrolModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
   const [experience, setExperience] = useState('Beginner (Fresh starting)');
   const [needHostel, setNeedHostel] = useState(false);
   const [needEMI, setNeedEMI] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleClose = () => {
@@ -60,12 +62,39 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const currentProg = programs.find(p => p.id === selectedProgram) || programs[0];
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await submitEnrolment({
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        programId: currentProg?.id || selectedProgram,
+        programName: currentProg?.name || selectedProgram,
+        campus,
+        needHostel,
+        needEMI,
+      });
+    } finally {
+      setIsSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
-  const currentProg = programs.find(p => p.id === selectedProgram) || programs[0];
+  const whatsappSummaryUrl = `https://wa.me/919188374232?text=${encodeURIComponent(
+    `Hi Lenor Academy, I just submitted my 2027 Batch enrolment application:\n` +
+      `• Name: ${name}\n` +
+      `• Phone: ${phone}\n` +
+      (email ? `• Email: ${email}\n` : '') +
+      `• Programme: ${currentProg?.name || selectedProgram}\n` +
+      `• Campus: ${campus === 'makkaraparamba' ? 'Makkaraparamba, Malappuram' : 'Madavana, Ernakulam (Kochi)'}\n` +
+      `• Hostel: ${needHostel ? 'Requested' : 'No'}\n` +
+      `• EMI: ${needEMI ? 'Requested' : 'Standard'}`
+  )}`;
 
   const modalContent = (
     <div
@@ -109,12 +138,23 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
               <div><strong>Bajaj Finance EMI:</strong> {needEMI ? 'Requested' : 'Standard'}</div>
               <div><strong>Admissions Desk:</strong> {ACADEMY_INFO.phone}</div>
             </div>
-            <button
-              onClick={handleClose}
-              className="btn btn-dark w-full !h-10 text-xs font-bold uppercase tracking-wider !bg-black !text-white hover:!bg-neutral-800 cursor-pointer"
-            >
-              <span className="!text-white">Done &amp; Explore Academy</span>
-            </button>
+            <div className="w-full space-y-2.5">
+              <a
+                href={whatsappSummaryUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full h-11 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Send Details on WhatsApp</span>
+              </a>
+              <button
+                onClick={handleClose}
+                className="btn btn-dark w-full !h-10 text-xs font-bold uppercase tracking-wider !bg-black !text-white hover:!bg-neutral-800 cursor-pointer"
+              >
+                <span className="!text-white">Done &amp; Explore Academy</span>
+              </button>
+            </div>
           </div>
         ) : (
           <div>
@@ -318,11 +358,14 @@ export const EnrolModal: React.FC<EnrolModalProps> = ({ isOpen, onClose, default
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full h-11 text-xs font-black uppercase tracking-wider bg-black !text-white hover:bg-neutral-800 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 rounded-xl shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer select-none"
+                  disabled={isSubmitting}
+                  className="w-full h-11 text-xs font-black uppercase tracking-wider bg-black !text-white hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 rounded-xl shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer select-none"
                   style={{ color: '#ffffff', backgroundColor: '#000000' }}
                 >
                   <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span className="!text-white">Enrol Now · Submit Application (2027 Batch)</span>
+                  <span className="!text-white">
+                    {isSubmitting ? 'Submitting Application...' : 'Enrol Now · Submit Application (2027 Batch)'}
+                  </span>
                 </button>
                 <div className="text-center text-[10px] text-neutral-500 mt-2">
                   🔒 No spam. We only contact regarding your course syllabus, hostel, and campus visit.

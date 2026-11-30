@@ -1855,3 +1855,143 @@ export const seedInitialDataToSupabase = async (): Promise<{
     storyVideos: storyVideoRows.length,
   };
 };
+
+// ----------------------------------------------------------------------------
+// STUDENT ENROLMENT APPLICATIONS
+// ----------------------------------------------------------------------------
+
+export type EnrolmentStatus = 'new' | 'contacted' | 'enrolled' | 'archived';
+
+export interface EnrolmentRecord {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  programId: string;
+  programName: string;
+  campus: string;
+  needHostel: boolean;
+  needEMI: boolean;
+  status: EnrolmentStatus;
+  createdAt: string;
+}
+
+const LOCAL_ENROLMENTS_KEY = 'lenor_local_enrolments';
+
+const readLocalEnrolments = (): EnrolmentRecord[] => {
+  try {
+    const raw = localStorage.getItem(LOCAL_ENROLMENTS_KEY);
+    return raw ? (JSON.parse(raw) as EnrolmentRecord[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeLocalEnrolments = (items: EnrolmentRecord[]) => {
+  try {
+    localStorage.setItem(LOCAL_ENROLMENTS_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+};
+
+const mapRowToEnrolment = (row: any): EnrolmentRecord => ({
+  id: row.id,
+  name: row.name || '',
+  phone: row.phone || '',
+  email: row.email || '',
+  programId: row.program_id || '',
+  programName: row.program_name || '',
+  campus: row.campus || 'makkaraparamba',
+  needHostel: !!row.need_hostel,
+  needEMI: !!row.need_emi,
+  status: (row.status as EnrolmentStatus) || 'new',
+  createdAt: row.created_at || new Date().toISOString(),
+});
+
+export const submitEnrolment = async (
+  payload: Omit<EnrolmentRecord, 'id' | 'status' | 'createdAt'>
+): Promise<{ ok: boolean; savedToSupabase: boolean; record: EnrolmentRecord }> => {
+  const record: EnrolmentRecord = {
+    ...payload,
+    id: `enr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    status: 'new',
+    createdAt: new Date().toISOString(),
+  };
+
+  let savedToSupabase = false;
+
+  if (isSupabaseConfigured()) {
+    const { error } = await supabase.from('enrolments').insert({
+      id: record.id,
+      name: record.name,
+      phone: record.phone,
+      email: record.email,
+      program_id: record.programId,
+      program_name: record.programName,
+      campus: record.campus,
+      need_hostel: record.needHostel,
+      need_emi: record.needEMI,
+      status: record.status,
+      created_at: record.createdAt,
+    });
+    if (!error) {
+      savedToSupabase = true;
+    } else {
+      console.warn('Supabase enrolment insert warning:', error.message);
+    }
+  }
+
+  // Always keep a local backup too in case Supabase table isn't created yet
+  const existing = readLocalEnrolments();
+  writeLocalEnrolments([record, ...existing]);
+
+  // Fire-and-forget notification endpoint (email via Resend/Web3Forms if configured)
+  try {
+    await fetch('/api/enrol', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // ignore network/local-dev errors for optional email hook
+  }
+
+  return { ok: true, savedToSupabase, record };
+};
+
+export const getEnrolments = async (): Promise<EnrolmentRecord[]> => {
+  if (isSupabaseConfigured()) {
+    const { data, error } = await supabase
+      .from('enrolments')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (!error && Array.isArray(data)) {
+      return data.map(mapRowToEnrolment);
+    }
+  }
+  return readLocalEnrolments();
+};
+
+export const updateEnrolmentStatus = async (
+  id: string,
+  status: EnrolmentStatus
+): Promise<void> => {
+  if (isSupabaseConfigured()) {
+    await supabase
+      .from('enrolments')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', id);
+  }
+  const updated = readLocalEnrolments().map((item) =>
+    item.id === id ? { ...item, status } : item
+  );
+  writeLocalEnrolments(updated);
+};
+
+export const deleteEnrolment = async (id: string): Promise<void> => {
+  if (isSupabaseConfigured()) {
+    await supabase.from('enrolments').delete().eq('id', id);
+  }
+  writeLocalEnrolments(readLocalEnrolments().filter((item) => item.id !== id));
+};

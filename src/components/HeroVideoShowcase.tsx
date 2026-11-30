@@ -677,7 +677,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
         preload="auto"
         muted
         playsInline
-        className={`block md:hidden w-full h-full ${isCompleted ? 'object-contain' : 'object-cover'} pointer-events-none transform-gpu will-change-transform`}
+        className="block md:hidden w-full h-full object-contain pointer-events-none transform-gpu will-change-transform"
       />
 
       {/* 2. Desktop Landscape Video (>= 768px) */}

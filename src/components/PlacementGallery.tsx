@@ -283,6 +283,29 @@ export const PlacementGallery: React.FC<PlacementGalleryProps> = ({
                 <span className="truncate">{poster.company}</span>
               </div>
 
+              {poster.instagram && (
+                <a
+                  href={
+                    poster.instagram.startsWith('http')
+                      ? poster.instagram
+                      : `https://instagram.com/${poster.instagram.replace(/^@/, '')}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-pink-400 hover:text-pink-300 transition-colors max-w-full"
+                >
+                  <Instagram className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {poster.instagram.startsWith('http')
+                      ? `@${poster.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '') || 'instagram'}`
+                      : poster.instagram.startsWith('@')
+                      ? poster.instagram
+                      : `@${poster.instagram}`}
+                  </span>
+                </a>
+              )}
+
               <div className="pt-2 border-t border-neutral-900 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-neutral-500" />

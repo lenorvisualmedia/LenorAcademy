@@ -7,6 +7,7 @@ interface GooglePlaceReview {
   text?: { text?: string };
   authorAttribution?: { displayName?: string };
   relativePublishTimeDescription?: string;
+  publishTime?: string;
 }
 
 interface CampusReviewItem {
@@ -14,6 +15,7 @@ interface CampusReviewItem {
   text: string;
   time: string;
   rating: number;
+  publishTime?: string;
 }
 
 interface CampusReviewPayload {
@@ -40,13 +42,19 @@ async function fetchPlaceDetails(placeId: string, apiKey: string): Promise<Campu
   const data = await res.json();
   const rawReviews: GooglePlaceReview[] = Array.isArray(data?.reviews) ? data.reviews : [];
   const filteredReviews: CampusReviewItem[] = rawReviews
-    .filter((r) => (r.rating ?? 0) >= 4 && r.text?.text)
+    .filter((r) => (r.rating ?? 0) === 5 && Boolean(r.text?.text?.trim()))
+    .sort((a, b) => {
+      const tA = a.publishTime ? Date.parse(a.publishTime) : 0;
+      const tB = b.publishTime ? Date.parse(b.publishTime) : 0;
+      return tB - tA;
+    })
     .slice(0, 5)
     .map((r) => ({
       author: r.authorAttribution?.displayName || 'Lenor Student',
-      text: r.text?.text || '',
-      time: r.relativePublishTimeDescription || 'Verified Review',
+      text: r.text?.text?.trim() || '',
+      time: r.relativePublishTimeDescription || 'Recent Review',
       rating: r.rating ?? 5,
+      publishTime: r.publishTime,
     }));
   const topReview = filteredReviews[0] || null;
 

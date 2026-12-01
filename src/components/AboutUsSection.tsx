@@ -41,6 +41,7 @@ interface GoogleReviewItem {
   text: string;
   time: string;
   rating: number;
+  publishTime?: string;
 }
 
 interface GoogleCampusReviews {
@@ -1007,56 +1008,63 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             const fallbackReviews = [
               {
                 author: 'Ameen Rasheed',
-                time: '2 months ago',
+                time: '2 weeks ago',
                 branch: 'Malappuram' as const,
                 text: 'Joining Lenor Academy completely transformed my career. Every student gets real hands-on time with mirrorless cameras, studio lighting, and industry mentors who guide you like family.',
                 rating: 5,
               },
               {
                 author: 'Fathima Nisha',
-                time: '3 months ago',
+                time: '1 month ago',
                 branch: 'Kochi' as const,
                 text: 'The Kochi campus has an amazing vibe and great labs. Learning DaVinci Resolve, Premiere Pro, and AI-assisted editing workflows helped me land commercial projects right after my diploma.',
                 rating: 5,
               },
               {
                 author: 'Muhammed Shibil',
-                time: '3 months ago',
+                time: '1 month ago',
                 branch: 'Malappuram' as const,
                 text: 'Best practical photography & cinematography institute in Kerala. From outdoor shoots to colour grading in the lab, the structured training built my confidence from zero.',
                 rating: 5,
               },
               {
                 author: 'Anjana Krishnan',
-                time: '4 months ago',
+                time: '2 months ago',
                 branch: 'Kochi' as const,
                 text: 'Friendly mentors, modern gear, and a strong placement cell. I came with zero camera experience and now I confidently shoot weddings and brand campaigns.',
                 rating: 5,
               },
               {
                 author: 'Riyas P K',
-                time: '5 months ago',
+                time: '2 months ago',
                 branch: 'Malappuram' as const,
                 text: 'The AI-integrated curriculum and studio floor practice set Lenor apart. Worth every rupee — the faculty pushes you to build a real portfolio before you graduate.',
                 rating: 5,
               },
               {
                 author: 'Arjun Menon',
-                time: '6 months ago',
+                time: '3 months ago',
                 branch: 'Kochi' as const,
                 text: 'Easy to reach in Kochi with top-class editing suites and supportive mentors. Truly one of the best media production academies in South India.',
                 rating: 5,
               },
             ];
 
-            const liveMalReviews = (googleReviews.malappuram?.reviews || []).map((r) => ({
-              ...r,
-              branch: 'Malappuram' as const,
-            }));
-            const liveKochiReviews = (googleReviews.kochi?.reviews || []).map((r) => ({
-              ...r,
-              branch: 'Kochi' as const,
-            }));
+            const sortRecentPositive = (
+              items: GoogleReviewItem[] | undefined,
+              branch: 'Malappuram' | 'Kochi'
+            ) =>
+              (items || [])
+                .filter((r) => (r.rating ?? 0) === 5 && Boolean(r.text?.trim()))
+                .sort((a, b) => {
+                  const tA = a.publishTime ? Date.parse(a.publishTime) : 0;
+                  const tB = b.publishTime ? Date.parse(b.publishTime) : 0;
+                  return tB - tA;
+                })
+                .map((r) => ({ ...r, branch }));
+
+            const liveMalReviews = sortRecentPositive(googleReviews.malappuram?.reviews, 'Malappuram');
+            const liveKochiReviews = sortRecentPositive(googleReviews.kochi?.reviews, 'Kochi');
 
             const mergedLive: typeof fallbackReviews = [];
             const maxLen = Math.max(liveMalReviews.length, liveKochiReviews.length);

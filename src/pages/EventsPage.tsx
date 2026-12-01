@@ -417,7 +417,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
             <article
               key={item.id}
               onClick={() => setLightboxIndex(idx)}
-              className={`group relative overflow-hidden rounded-2xl bg-neutral-900 border border-neutral-800 hover:border-neutral-500 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-2xl h-[380px] sm:h-[440px] ${
+              className={`group relative overflow-hidden rounded-2xl bg-neutral-900 border border-neutral-800 hover:border-neutral-500 transition-colors duration-300 cursor-pointer shadow-lg h-[380px] sm:h-[440px] [content-visibility:auto] [contain-intrinsic-size:440px] ${
                 item.aspect === 'wide' ? 'sm:col-span-2 lg:col-span-2' : ''
               }`}
             >
@@ -436,17 +436,17 @@ export const EventsPage: React.FC<EventsPageProps> = ({
 
               {/* Top Badges */}
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 pointer-events-none z-10">
-                <span className="px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider text-white border border-white/20">
+                <span className="px-3 py-1 rounded-full bg-black/85 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider text-white border border-white/20">
                   {item.categoryLabel}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-wider text-neutral-300 border border-white/10">
+                <span className="px-2.5 py-1 rounded-full bg-neutral-900/85 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-wider text-neutral-300 border border-white/10">
                   {item.dateBadge}
                 </span>
               </div>
 
               {/* Hover Maximize Pill */}
               <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10">
-                <div className="w-12 h-12 rounded-full bg-black/75 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-2xl transform scale-90 group-hover:scale-100 transition-transform duration-300">
+                <div className="w-12 h-12 rounded-full bg-black/85 border border-white/30 flex items-center justify-center text-white shadow-2xl transform scale-90 group-hover:scale-100 transition-transform duration-300">
                   <Maximize2 className="w-5 h-5 text-white" />
                 </div>
               </div>

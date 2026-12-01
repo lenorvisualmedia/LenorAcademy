@@ -123,11 +123,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 </Link>
               </li>
               <li>
-                <Link to="/#faqs" className="text-[#a9a9a9] hover:text-white transition-colors block">
-                  Frequently Asked Questions
-                </Link>
-              </li>
-              <li>
                 <Link to="/events" className="text-[#a9a9a9] hover:text-white transition-colors block">
                   Events & Workshops
                 </Link>
@@ -138,9 +133,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
                 </Link>
               </li>
               <li>
-                <Link to="/campaigns" className="text-[#a9a9a9] hover:text-white transition-colors block">
+                <button
+                  type="button"
+                  onClick={onOpenEnrol}
+                  className="text-[#a9a9a9] hover:text-white transition-colors block text-left cursor-pointer"
+                >
                   Admissions 2027
-                </Link>
+                </button>
               </li>
               <li>
                 <Link to="/malappuram" className="text-[#a9a9a9] hover:text-white transition-colors block">
@@ -167,12 +166,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
               <li>
                 <Link to="/careers" className="text-[#a9a9a9] hover:text-white transition-colors block">
                   Join Faculty / Careers
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin" className="text-[#a9a9a9] hover:text-white transition-colors flex items-center gap-1.5">
-                  <span>Control Center (Admin)</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
                 </Link>
               </li>
               <li>

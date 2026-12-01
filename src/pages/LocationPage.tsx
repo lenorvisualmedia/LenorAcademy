@@ -41,7 +41,7 @@ const BRANCH_CONFIG: Record<
     phone: '+91 91883 74232',
     mapEmbedSrc:
       'https://www.google.com/maps?q=Lenor+Academy+Makkaraparamba+Malappuram+Kerala&output=embed',
-    directionsUrl: 'https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic',
+    directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Makkaraparamba+Malappuram+Kerala',
     highlights: [
       '73+ Sony, Nikon & Canon Mirrorless Camera Bodies for Daily Practice',
       '180+ Individual Workstations for Premiere Pro, DaVinci Resolve & After Effects',
@@ -75,7 +75,7 @@ const BRANCH_CONFIG: Record<
     phone: '+91 91883 74232',
     mapEmbedSrc:
       'https://www.google.com/maps?q=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala&output=embed',
-    directionsUrl: 'https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic',
+    directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala',
     highlights: [
       'Direct City Connectivity at Madavana Pallinada Stop, Panangad, Ernakulam',
       'Hands-On Mirror-less Camera, Gimbal, Lighting & Editing Lab Training',
@@ -108,7 +108,7 @@ export const LocationPage: React.FC<LocationPageProps> = ({
 
   return (
     <div className="space-y-12">
-      <AnimatedContent trigger="mount" distance={40} duration={0.8} className="px-4 sm:px-10 pt-8 sm:pt-14">
+      <div className="px-4 sm:px-10 pt-8 sm:pt-14">
         <section className="space-y-6">
           <div className="eye text-[#a39c94]">{cfg.eyebrow}</div>
           <h1 className="h1 text-4xl sm:text-6xl lg:text-7xl text-white font-black uppercase tracking-tight leading-[0.98] max-w-5xl">
@@ -137,7 +137,7 @@ export const LocationPage: React.FC<LocationPageProps> = ({
             </Link>
           </div>
         </section>
-      </AnimatedContent>
+      </div>
 
       {/* Branch Details + Embedded Google Map */}
       <AnimatedContent distance={40} duration={0.8} threshold={0} className="px-4 sm:px-10">

@@ -8,6 +8,7 @@ import { CameraFlashTransition } from './components/CameraFlashTransition';
 import { PageTransition } from './components/PageTransition';
 import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
 import { RouteSeo } from './components/RouteSeo';
+import { LocationPage } from './pages/LocationPage';
 
 // Route-level code splitting: pages load on demand, dramatically reducing initial JS bundle
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
@@ -19,7 +20,6 @@ const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.B
 const CampaignsPage = lazy(() => import('./pages/CampaignsPage').then(m => ({ default: m.CampaignsPage })));
 const SuccessStoriesPage = lazy(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
 const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
-const LocationPage = lazy(() => import('./pages/LocationPage').then(m => ({ default: m.LocationPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
 
 // Lazy-load heavy modals so their JS is only fetched when opened
@@ -199,6 +199,7 @@ function AppShell() {
                     element={
                       <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
                         <LocationPage
+                          key="malappuram"
                           branch="malappuram"
                           onOpenEnrol={handleOpenEnrol}
                           onOpenBrochure={handleOpenBrochure}
@@ -211,6 +212,7 @@ function AppShell() {
                     element={
                       <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
                         <LocationPage
+                          key="kochi"
                           branch="kochi"
                           onOpenEnrol={handleOpenEnrol}
                           onOpenBrochure={handleOpenBrochure}

@@ -928,7 +928,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 address: 'CP Building, Makkaraparamba, Malappuram, Kerala - 676507',
                 iframeTitle: 'Lenor Academy Makkaraparamba Malappuram Campus Map',
                 embedSrc: 'https://www.google.com/maps?q=Lenor+Academy+Makkaraparamba+Malappuram+Kerala&output=embed',
-                mapsUrl: 'https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic',
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Makkaraparamba+Malappuram+Kerala',
                 rating: googleReviews.malappuram?.rating ?? 5.0,
               },
               {
@@ -939,7 +939,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 address: 'Madavana Pallinada Stop, Madavana–Panangad PWD Road, Panangad, Ernakulam (Kochi), Kerala 682506',
                 iframeTitle: 'Lenor Academy Madavana Kochi Campus Map',
                 embedSrc: 'https://www.google.com/maps?q=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala&output=embed',
-                mapsUrl: 'https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic',
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala',
                 rating: googleReviews.kochi?.rating ?? 5.0,
               },
             ].map((campus) => (
@@ -1154,7 +1154,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
                     <div className="flex flex-wrap items-center gap-2">
                       <a
-                        href="https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic"
+                        href="https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Makkaraparamba+Malappuram+Kerala"
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-bold text-white transition-colors"
@@ -1163,7 +1163,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                         <ArrowUpRight className="w-3.5 h-3.5 text-amber-400" />
                       </a>
                       <a
-                        href="https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic"
+                        href="https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala"
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-bold text-white transition-colors"

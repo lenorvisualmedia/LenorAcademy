@@ -631,7 +631,33 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
 
     preloadFullVideo();
 
+    const skipToSectionHash = (hash: string) => {
+      const targetId = hash.replace(/^#/, '');
+      if (!targetId) return;
+      finishHeroAndUnlock(false);
+      setTimeout(() => {
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        if ((window as any).__lenis) {
+          (window as any).__lenis.scrollTo(targetEl, { offset: -80, duration: 0.9 });
+        } else {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
+    };
+
+    if (window.location.hash === '#faqs' || window.location.hash === '#programmes') {
+      skipToSectionHash(window.location.hash);
+    }
+
+    const onSkipToHash = (e: Event) => {
+      const hash = (e as CustomEvent<{ hash?: string }>).detail?.hash;
+      if (hash) skipToSectionHash(hash);
+    };
+    window.addEventListener('lenor-hero-skip-to-hash', onSkipToHash);
+
     return () => {
+      window.removeEventListener('lenor-hero-skip-to-hash', onSkipToHash);
       isDisposed = true;
       abortController.abort();
       if (fallbackTimer) clearInterval(fallbackTimer);

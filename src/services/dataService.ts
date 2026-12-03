@@ -1078,7 +1078,11 @@ export const addMentor = async (mentor: Omit<FacultyMentor, 'id'> & { id?: strin
 
   await ensureTableSeeded('faculty_mentors', buildDefaultMentorRows);
 
-  const row = mapMentorToRow(newMentor);
+  const { count } = await supabase
+    .from('faculty_mentors')
+    .select('id', { count: 'exact', head: true });
+
+  const row = mapMentorToRow(newMentor, count ?? 0);
   const { data, error } = await supabase.from('faculty_mentors').insert([row]).select().single();
   if (error) throw new Error(error.message);
   return mapRowToMentor(data as FacultyMentorRow);
@@ -1111,6 +1115,23 @@ export const deleteMentor = async (id: string): Promise<void> => {
   await ensureTableSeeded('faculty_mentors', buildDefaultMentorRows);
   const { error } = await supabase.from('faculty_mentors').delete().eq('id', id);
   if (error) throw new Error(error.message);
+};
+
+export const reorderMentors = async (orderedIds: string[]): Promise<void> => {
+  if (!isSupabaseConfigured() || orderedIds.length === 0) return;
+  await ensureTableSeeded('faculty_mentors', buildDefaultMentorRows);
+
+  const results = await Promise.all(
+    orderedIds.map((id, idx) =>
+      supabase
+        .from('faculty_mentors')
+        .update({ sort_order: idx, updated_at: new Date().toISOString() })
+        .eq('id', id)
+    )
+  );
+
+  const firstErr = results.find((r) => r.error)?.error;
+  if (firstErr) throw new Error(firstErr.message);
 };
 
 // ============================================================================

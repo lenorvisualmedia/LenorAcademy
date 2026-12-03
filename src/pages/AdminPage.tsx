@@ -34,7 +34,10 @@ import {
   HelpCircle,
   Film,
   Inbox,
-  Download
+  Download,
+  ArrowLeft,
+  ArrowRight,
+  GripVertical
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -64,6 +67,7 @@ import {
   addMentor,
   updateMentor,
   deleteMentor,
+  reorderMentors,
   fetchBlogPosts,
   addBlogPost,
   updateBlogPost,
@@ -230,6 +234,8 @@ export const AdminPage: React.FC = () => {
   const [storyVideos, setStoryVideos] = useState<StoryVideoItem[]>([]);
   const [enrolments, setEnrolments] = useState<EnrolmentRecord[]>([]);
   const [enrolmentFilter, setEnrolmentFilter] = useState<'all' | EnrolmentStatus>('all');
+  const [draggedMentorId, setDraggedMentorId] = useState<string | null>(null);
+  const [savingMentorOrder, setSavingMentorOrder] = useState(false);
 
   const [loadingData, setLoadingData] = useState(false);
   const [operationMsg, setOperationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -1813,7 +1819,10 @@ export const AdminPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold">Faculty Mentors &amp; Department Heads</h2>
-                <p className="text-xs text-neutral-400 mt-0.5">Manage faculty profiles displayed on the About page.</p>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Drag cards or use the arrows to rearrange the exact display order on the website.
+                  {savingMentorOrder && <span className="ml-2 text-amber-400 font-bold">Saving order...</span>}
+                </p>
               </div>
               <button
                 onClick={() => handleOpenMentorModal()}
@@ -1825,49 +1834,116 @@ export const AdminPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {mentors.map((mentor) => (
-                <div key={mentor.id} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-6 flex flex-col justify-between space-y-4">
-                  <div className="flex items-start gap-4">
-                    <img
-                      src={mentor.image}
-                      alt={mentor.name}
-                      className="w-16 h-20 object-cover rounded-xl bg-neutral-800 shrink-0 border border-neutral-700"
-                    />
-                    <div className="space-y-1">
-                      <h3 className="font-bold text-white text-base leading-snug">{mentor.name}</h3>
-                      <div className="text-xs text-neutral-400">{mentor.designation}</div>
-                      <div className="text-xs text-amber-400 font-mono">{mentor.experience}</div>
-                      <span className="inline-block px-2 py-0.5 rounded-md bg-white/10 text-[10px] text-neutral-300">
-                        {mentor.badge}
-                      </span>
+              {mentors.map((mentor, idx) => {
+                const moveMentor = async (fromIdx: number, toIdx: number) => {
+                  if (toIdx < 0 || toIdx >= mentors.length || fromIdx === toIdx) return;
+                  const next = [...mentors];
+                  const [moved] = next.splice(fromIdx, 1);
+                  next.splice(toIdx, 0, moved);
+                  setMentors(next);
+                  setSavingMentorOrder(true);
+                  try {
+                    await reorderMentors(next.map((m) => m.id));
+                    notify('Updated faculty display order');
+                  } catch (err: any) {
+                    notify(err.message || 'Failed to save faculty order', 'error');
+                  } finally {
+                    setSavingMentorOrder(false);
+                  }
+                };
+
+                return (
+                  <div
+                    key={mentor.id}
+                    draggable
+                    onDragStart={() => setDraggedMentorId(mentor.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={async () => {
+                      if (!draggedMentorId || draggedMentorId === mentor.id) return;
+                      const fromIdx = mentors.findIndex((m) => m.id === draggedMentorId);
+                      setDraggedMentorId(null);
+                      if (fromIdx !== -1) {
+                        await moveMentor(fromIdx, idx);
+                      }
+                    }}
+                    onDragEnd={() => setDraggedMentorId(null)}
+                    className={`rounded-2xl border bg-neutral-950 p-6 flex flex-col justify-between space-y-4 transition-all ${
+                      draggedMentorId === mentor.id
+                        ? 'border-amber-400 opacity-60 scale-[0.98]'
+                        : 'border-neutral-800 hover:border-neutral-700'
+                    }`}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-900">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-amber-400 cursor-grab active:cursor-grabbing">
+                          <GripVertical className="w-3.5 h-3.5 text-neutral-500" />
+                          <span>Position #{idx + 1}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0 || savingMentorOrder}
+                            onClick={() => moveMentor(idx, idx - 1)}
+                            title="Move earlier"
+                            className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 disabled:opacity-30 text-neutral-300 hover:text-white transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === mentors.length - 1 || savingMentorOrder}
+                            onClick={() => moveMentor(idx, idx + 1)}
+                            title="Move later"
+                            className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 disabled:opacity-30 text-neutral-300 hover:text-white transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-4">
+                        <img
+                          src={mentor.image}
+                          alt={mentor.name}
+                          className="w-16 h-20 object-cover rounded-xl bg-neutral-800 shrink-0 border border-neutral-700"
+                        />
+                        <div className="space-y-1">
+                          <h3 className="font-bold text-white text-base leading-snug">{mentor.name}</h3>
+                          <div className="text-xs text-neutral-400">{mentor.designation}</div>
+                          <div className="text-xs text-amber-400 font-mono">{mentor.experience}</div>
+                          <span className="inline-block px-2 py-0.5 rounded-md bg-white/10 text-[10px] text-neutral-300">
+                            {mentor.badge}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <p className="text-xs text-neutral-300 italic bg-neutral-900/60 p-3 rounded-xl border border-neutral-800/80">
-                    &ldquo;{mentor.quote}&rdquo;
-                  </p>
+                    <p className="text-xs text-neutral-300 italic bg-neutral-900/60 p-3 rounded-xl border border-neutral-800/80">
+                      &ldquo;{mentor.quote}&rdquo;
+                    </p>
 
-                  <div className="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs text-neutral-500 font-mono">
-                    <span className="truncate max-w-[160px]">{mentor.tools?.join(', ')}</span>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => handleOpenMentorModal(mentor)}
-                        className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      {canDelete && (
+                    <div className="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs text-neutral-500 font-mono">
+                      <span className="truncate max-w-[160px]">{mentor.tools?.join(', ')}</span>
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
-                          onClick={() => handleDeleteMentor(mentor)}
-                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                          onClick={() => handleOpenMentorModal(mentor)}
+                          className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-3.5 h-3.5" />
                         </button>
-                      )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDeleteMentor(mentor)}
+                            className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

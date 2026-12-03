@@ -3483,7 +3483,20 @@ GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role
 
               <div>
                 <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">
-                  Specialisations (1 per line)
+                  Specialisation Summary Paragraph (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={mentorForm.specialisationText || ''}
+                  onChange={(e) => setMentorForm({ ...mentorForm, specialisationText: e.target.value })}
+                  placeholder="Short bio or specialisation summary displayed above the skill pills..."
+                  className="w-full px-3.5 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase text-neutral-400 mb-1">
+                  Specialisation Skill Pills (1 per line)
                 </label>
                 <textarea
                   rows={3}

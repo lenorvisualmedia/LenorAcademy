@@ -35,7 +35,7 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "EducationalOrganization",
+          "@type": ["Organization", "EducationalOrganization"],
           "@id": "https://www.lenoracademy.com/#organization",
           "name": "Lenor Academy",
           "alternateName": "Lenor Creative Media Academy",
@@ -64,13 +64,87 @@
             }
           ],
           "hasMap": [
-            "https://maps.app.goo.gl/6ynCX59gDjjjgkjB6?g_st=ic",
-            "https://maps.app.goo.gl/i2b7MFVnDkp6JAyk7?g_st=ic"
+            "https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Makkaraparamba+Malappuram+Kerala",
+            "https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala"
           ],
           "sameAs": [
             "https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z",
             "https://youtube.com/@lenoracademy"
           ]
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://www.lenoracademy.com/#campus-malappuram",
+          "name": "Lenor Academy — Malappuram Campus",
+          "url": "https://www.lenoracademy.com/malappuram",
+          "image": "https://www.lenoracademy.com/assets/camera-equipments.webp",
+          "telephone": "+91 91883 74232",
+          "priceRange": "₹5,990 - ₹1,49,825",
+          "parentOrganization": {
+            "@id": "https://www.lenoracademy.com/#organization"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "CP Building, Naranath, Makkaraparamba",
+            "addressLocality": "Malappuram",
+            "addressRegion": "Kerala",
+            "postalCode": "676507",
+            "addressCountry": "IN"
+          },
+          "hasMap": "https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Makkaraparamba+Malappuram+Kerala",
+          "areaServed": "Kerala, India"
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://www.lenoracademy.com/#campus-kochi",
+          "name": "Lenor Academy — Kochi Campus",
+          "url": "https://www.lenoracademy.com/kochi",
+          "image": "https://www.lenoracademy.com/assets/camera-equipments.webp",
+          "telephone": "+91 91883 74232",
+          "priceRange": "₹5,990 - ₹1,49,825",
+          "parentOrganization": {
+            "@id": "https://www.lenoracademy.com/#organization"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Madavana Pallinada Stop, Madavana-Panangad PWD Road, Panangad",
+            "addressLocality": "Ernakulam (Kochi)",
+            "addressRegion": "Kerala",
+            "postalCode": "682506",
+            "addressCountry": "IN"
+          },
+          "hasMap": "https://www.google.com/maps/search/?api=1&query=Lenor+Academy+Madavana+Ernakulam+Kochi+Kerala",
+          "areaServed": "Kerala, India"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://www.lenoracademy.com/#person-jibin-m",
+          "name": "Jibin M",
+          "jobTitle": "Vice Principal",
+          "worksFor": {
+            "@id": "https://www.lenoracademy.com/#organization"
+          },
+          "url": "https://www.lenoracademy.com/about"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://www.lenoracademy.com/#person-shahin-kr",
+          "name": "Shahin Kr",
+          "jobTitle": "HOD - Photography, Videography & Cinematography",
+          "worksFor": {
+            "@id": "https://www.lenoracademy.com/#organization"
+          },
+          "url": "https://www.lenoracademy.com/about"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://www.lenoracademy.com/#person-abhinand-p-saji",
+          "name": "Abhinand P Saji",
+          "jobTitle": "HOD - Editing & Design",
+          "worksFor": {
+            "@id": "https://www.lenoracademy.com/#organization"
+          },
+          "url": "https://www.lenoracademy.com/about"
         },
         {
           "@type": "Course",

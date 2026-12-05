@@ -174,7 +174,11 @@ export const addPlacedStudent = async (student: Omit<PlacedStudent, 'id'> & { id
 
   await ensureTableSeeded('placed_students', buildDefaultStudentRows);
 
-  const row = mapPlacedStudentToRow(newStudent);
+  const { count } = await supabase
+    .from('placed_students')
+    .select('id', { count: 'exact', head: true });
+
+  const row = mapPlacedStudentToRow(newStudent, count ?? 0);
   const { data, error } = await supabase
     .from('placed_students')
     .insert([row])
@@ -243,6 +247,23 @@ export const deletePlacedStudent = async (id: string): Promise<void> => {
   if (error) {
     throw new Error(error.message);
   }
+};
+
+export const reorderPlacedStudents = async (orderedIds: string[]): Promise<void> => {
+  if (!isSupabaseConfigured() || orderedIds.length === 0) return;
+  await ensureTableSeeded('placed_students', buildDefaultStudentRows);
+
+  const results = await Promise.all(
+    orderedIds.map((id, idx) =>
+      supabase
+        .from('placed_students')
+        .update({ sort_order: idx, updated_at: new Date().toISOString() })
+        .eq('id', id)
+    )
+  );
+
+  const firstErr = results.find((r) => r.error)?.error;
+  if (firstErr) throw new Error(firstErr.message);
 };
 
 // ============================================================================
@@ -720,6 +741,7 @@ export interface PlacementPosterRow {
   poster_image: string;
   highlight?: string | null;
   instagram?: string | null;
+  sort_order?: number;
   created_at?: string;
 }
 
@@ -743,10 +765,21 @@ export const fetchPlacementPosters = async (): Promise<PlacementPoster[]> => {
   }
 
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('placement_posters')
       .select('*')
+      .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
+
+    if (error) {
+      // Fallback if sort_order column hasn't been added yet
+      const fallbackRes = await supabase
+        .from('placement_posters')
+        .select('*')
+        .order('created_at', { ascending: false });
+      data = fallbackRes.data;
+      error = fallbackRes.error;
+    }
 
     if (error) {
       console.warn('[dataService] fetchPlacementPosters error, using static fallback:', error.message);
@@ -822,6 +855,23 @@ export const deletePlacementPoster = async (id: string): Promise<void> => {
     .eq('id', id);
 
   if (error) throw new Error(error.message);
+};
+
+export const reorderPlacementPosters = async (orderedIds: string[]): Promise<void> => {
+  if (!isSupabaseConfigured() || orderedIds.length === 0) return;
+  await ensureTableSeeded('placement_posters', buildDefaultPosterRows);
+
+  const results = await Promise.all(
+    orderedIds.map((id, idx) =>
+      supabase
+        .from('placement_posters')
+        .update({ sort_order: idx })
+        .eq('id', id)
+    )
+  );
+
+  const firstErr = results.find((r) => r.error)?.error;
+  if (firstErr) throw new Error(firstErr.message);
 };
 
 // ============================================================================

@@ -37,6 +37,8 @@ import {
   Download,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  ArrowDown,
   GripVertical
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -45,6 +47,7 @@ import {
   addPlacedStudent,
   updatePlacedStudent,
   deletePlacedStudent,
+  reorderPlacedStudents,
   fetchEvents,
   addEvent,
   updateEvent,
@@ -59,6 +62,7 @@ import {
   fetchPlacementPosters,
   addPlacementPoster,
   deletePlacementPoster,
+  reorderPlacementPosters,
   fetchPrograms,
   addProgram,
   updateProgram,
@@ -236,6 +240,10 @@ export const AdminPage: React.FC = () => {
   const [enrolmentFilter, setEnrolmentFilter] = useState<'all' | EnrolmentStatus>('all');
   const [draggedMentorId, setDraggedMentorId] = useState<string | null>(null);
   const [savingMentorOrder, setSavingMentorOrder] = useState(false);
+  const [draggedStudentId, setDraggedStudentId] = useState<string | null>(null);
+  const [savingStudentOrder, setSavingStudentOrder] = useState(false);
+  const [draggedPosterId, setDraggedPosterId] = useState<string | null>(null);
+  const [savingPosterOrder, setSavingPosterOrder] = useState(false);
 
   const [loadingData, setLoadingData] = useState(false);
   const [operationMsg, setOperationMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -1975,11 +1983,18 @@ export const AdminPage: React.FC = () => {
             </div>
 
             {/* Students Table */}
+            <div className="flex items-center justify-between text-xs text-neutral-400">
+              <span>
+                Drag rows or use the arrows to rearrange how Placement Cards appear on the website.
+                {savingStudentOrder && <span className="ml-2 text-amber-400 font-bold">Saving order...</span>}
+              </span>
+            </div>
             <div className="rounded-2xl border border-neutral-800 bg-neutral-950 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-neutral-900 text-neutral-400 text-xs font-mono uppercase tracking-wider border-b border-neutral-800">
                     <tr>
+                      <th className="py-3 px-4">Order</th>
                       <th className="py-3 px-4">Student</th>
                       <th className="py-3 px-4">Role &amp; Company</th>
                       <th className="py-3 px-4">Category</th>
@@ -1989,61 +2004,121 @@ export const AdminPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-800/60">
-                    {students.map((st) => (
-                      <tr key={st.id} className="hover:bg-neutral-900/40 transition-colors">
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={st.cardImage}
-                              alt={st.name}
-                              className="w-10 h-12 object-cover rounded-lg bg-neutral-800 border border-neutral-700"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = '/assets/careers/students/st-01.webp';
-                              }}
-                            />
-                            <div>
-                              <div className="font-bold text-white">{st.name}</div>
-                              <div className="text-xs text-neutral-400 font-mono">{st.id}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="text-white font-medium">{st.role}</div>
-                          <div className="text-xs text-neutral-400">{st.company}</div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className="px-2.5 py-1 rounded-full bg-white/10 text-neutral-200 text-xs font-medium">
-                            {st.category}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-neutral-300">{st.batch}</td>
-                        <td className="py-3.5 px-4">
-                          <span className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono uppercase">
-                            {st.cardPreset}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              onClick={() => handleOpenStudentModal(st)}
-                              className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                              title="Edit Card"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
-                            {canDelete && (
+                    {students.map((st, idx) => {
+                      const moveStudent = async (fromIdx: number, toIdx: number) => {
+                        if (toIdx < 0 || toIdx >= students.length || fromIdx === toIdx) return;
+                        const next = [...students];
+                        const [moved] = next.splice(fromIdx, 1);
+                        next.splice(toIdx, 0, moved);
+                        setStudents(next);
+                        setSavingStudentOrder(true);
+                        try {
+                          await reorderPlacedStudents(next.map((item) => item.id));
+                          notify('Updated placement card display order');
+                        } catch (err: any) {
+                          notify(err.message || 'Failed to save placement card order', 'error');
+                        } finally {
+                          setSavingStudentOrder(false);
+                        }
+                      };
+
+                      return (
+                        <tr
+                          key={st.id}
+                          draggable
+                          onDragStart={() => setDraggedStudentId(st.id)}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={async () => {
+                            if (!draggedStudentId || draggedStudentId === st.id) return;
+                            const fromIdx = students.findIndex((item) => item.id === draggedStudentId);
+                            setDraggedStudentId(null);
+                            if (fromIdx !== -1) {
+                              await moveStudent(fromIdx, idx);
+                            }
+                          }}
+                          onDragEnd={() => setDraggedStudentId(null)}
+                          className={`hover:bg-neutral-900/40 transition-colors ${
+                            draggedStudentId === st.id ? 'opacity-50 bg-neutral-900' : ''
+                          }`}
+                        >
+                          <td className="py-3.5 px-4">
+                            <div className="inline-flex items-center gap-1.5">
+                              <GripVertical className="w-3.5 h-3.5 text-neutral-500 cursor-grab active:cursor-grabbing" />
+                              <span className="font-mono text-xs font-bold text-amber-400 w-7">#{idx + 1}</span>
                               <button
-                                onClick={() => handleDeleteStudent(st)}
-                                className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
-                                title="Delete Card"
+                                type="button"
+                                disabled={idx === 0 || savingStudentOrder}
+                                onClick={() => moveStudent(idx, idx - 1)}
+                                title="Move up"
+                                className="p-1 rounded bg-neutral-900 hover:bg-neutral-800 disabled:opacity-30 text-neutral-300 hover:text-white cursor-pointer disabled:cursor-not-allowed"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <ArrowUp className="w-3 h-3" />
                               </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                              <button
+                                type="button"
+                                disabled={idx === students.length - 1 || savingStudentOrder}
+                                onClick={() => moveStudent(idx, idx + 1)}
+                                title="Move down"
+                                className="p-1 rounded bg-neutral-900 hover:bg-neutral-800 disabled:opacity-30 text-neutral-300 hover:text-white cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ArrowDown className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={st.cardImage}
+                                alt={st.name}
+                                className="w-10 h-12 object-cover rounded-lg bg-neutral-800 border border-neutral-700"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = '/assets/careers/students/st-01.webp';
+                                }}
+                              />
+                              <div>
+                                <div className="font-bold text-white">{st.name}</div>
+                                <div className="text-xs text-neutral-400 font-mono">{st.id}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="text-white font-medium">{st.role}</div>
+                            <div className="text-xs text-neutral-400">{st.company}</div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className="px-2.5 py-1 rounded-full bg-white/10 text-neutral-200 text-xs font-medium">
+                              {st.category}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-xs text-neutral-300">{st.batch}</td>
+                          <td className="py-3.5 px-4">
+                            <span className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono uppercase">
+                              {st.cardPreset}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                onClick={() => handleOpenStudentModal(st)}
+                                className="p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                                title="Edit Card"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              {canDelete && (
+                                <button
+                                  onClick={() => handleDeleteStudent(st)}
+                                  className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 transition-colors cursor-pointer"
+                                  title="Delete Card"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -2734,10 +2809,13 @@ export const AdminPage: React.FC = () => {
             -------------------------------------------------------------------- */}
         {activeTab === 'posters' && (
           <div className="space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold">Placement Announcement Flyers</h2>
-                <p className="text-xs text-neutral-400 mt-0.5">Official student hiring posters and creative studio launch announcements.</p>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Drag flyers or use the arrows to rearrange their display order on the website.
+                  {savingPosterOrder && <span className="ml-2 text-amber-400 font-bold">Saving order...</span>}
+                </p>
               </div>
               <button
                 onClick={() => setPosterModalOpen(true)}
@@ -2749,30 +2827,96 @@ export const AdminPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {posters.map((poster) => (
-                <div key={poster.id} className="relative group rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 aspect-[3/4]">
-                  <img
-                    src={poster.posterImage}
-                    alt={poster.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent flex flex-col justify-end p-3">
-                    <span className="text-[10px] font-mono uppercase text-amber-400">{poster.category}</span>
-                    <h4 className="text-xs font-bold text-white truncate">{poster.name}</h4>
-                    <span className="text-[10px] text-neutral-300 truncate">{poster.company}</span>
-                  </div>
+              {posters.map((poster, idx) => {
+                const movePoster = async (fromIdx: number, toIdx: number) => {
+                  if (toIdx < 0 || toIdx >= posters.length || fromIdx === toIdx) return;
+                  const next = [...posters];
+                  const [moved] = next.splice(fromIdx, 1);
+                  next.splice(toIdx, 0, moved);
+                  setPosters(next);
+                  setSavingPosterOrder(true);
+                  try {
+                    await reorderPlacementPosters(next.map((p) => p.id));
+                    notify('Updated placement flyer display order');
+                  } catch (err: any) {
+                    notify(err.message || 'Failed to save flyer order (run schema_posters_sort_order.sql in Supabase)', 'error');
+                  } finally {
+                    setSavingPosterOrder(false);
+                  }
+                };
 
-                  {canDelete && (
-                    <button
-                      onClick={() => handleDeletePoster(poster)}
-                      className="absolute top-2 right-2 p-2 rounded-lg bg-black/70 hover:bg-red-900 text-white transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
-                      title="Delete Poster"
-                    >
-                      <Trash2 className="w-3.5 h-3.5 text-red-400" />
-                    </button>
-                  )}
-                </div>
-              ))}
+                return (
+                  <div
+                    key={poster.id}
+                    draggable
+                    onDragStart={() => setDraggedPosterId(poster.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={async () => {
+                      if (!draggedPosterId || draggedPosterId === poster.id) return;
+                      const fromIdx = posters.findIndex((p) => p.id === draggedPosterId);
+                      setDraggedPosterId(null);
+                      if (fromIdx !== -1) {
+                        await movePoster(fromIdx, idx);
+                      }
+                    }}
+                    onDragEnd={() => setDraggedPosterId(null)}
+                    className={`relative group rounded-2xl overflow-hidden bg-neutral-900 border aspect-[3/4] transition-all ${
+                      draggedPosterId === poster.id
+                        ? 'border-amber-400 opacity-60 scale-[0.97]'
+                        : 'border-neutral-800 hover:border-neutral-600'
+                    }`}
+                  >
+                    <img
+                      src={poster.posterImage}
+                      alt={poster.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 flex flex-col justify-between p-3">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 text-[10px] font-mono font-bold text-amber-400 cursor-grab active:cursor-grabbing">
+                          <GripVertical className="w-3 h-3 text-neutral-400" />
+                          <span>#{idx + 1}</span>
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0 || savingPosterOrder}
+                            onClick={() => movePoster(idx, idx - 1)}
+                            title="Move earlier"
+                            className="p-1.5 rounded-lg bg-black/75 hover:bg-black disabled:opacity-30 text-white cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ArrowLeft className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === posters.length - 1 || savingPosterOrder}
+                            onClick={() => movePoster(idx, idx + 1)}
+                            title="Move later"
+                            className="p-1.5 rounded-lg bg-black/75 hover:bg-black disabled:opacity-30 text-white cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                          {canDelete && (
+                            <button
+                              onClick={() => handleDeletePoster(poster)}
+                              className="p-1.5 rounded-lg bg-black/75 hover:bg-red-900 text-white transition-colors cursor-pointer"
+                              title="Delete Poster"
+                            >
+                              <Trash2 className="w-3 h-3 text-red-400" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col">
+                        <span className="text-[10px] font-mono uppercase text-amber-400">{poster.category}</span>
+                        <h4 className="text-xs font-bold text-white truncate">{poster.name}</h4>
+                        <span className="text-[10px] text-neutral-300 truncate">{poster.company}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

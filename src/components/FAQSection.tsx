@@ -61,7 +61,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onOpenEnrol, className =
             </p>
             <div className="mt-4 flex items-center gap-3">
               <a
-                href={`https://wa.me/91${ACADEMY_INFO.phone.replace(/[^0-9]/g, '')}`}
+                href={`https://wa.me/${ACADEMY_INFO.phone.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700 hover:text-emerald-800 transition-colors"

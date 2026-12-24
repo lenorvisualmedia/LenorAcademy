@@ -40,7 +40,9 @@
     { "source": "/media-master-program-in-kerala", "destination": "/courses/media-master-programme", "permanent": true },
     { "source": "/visual-media-production-in-kerala", "destination": "/courses/visual-media-production", "permanent": true },
     { "source": "/editing-course-in-kerala", "destination": "/courses/video-editing-course", "permanent": true },
-    { "source": "/post/best-photography-institute-in-kerala-complete-student-guide", "destination": "/blog/best-photography-institute-in-kerala-complete-student-guide", "permanent": true }
+    { "source": "/post/best-photography-institute-in-kerala-complete-student-guide", "destination": "/blog/best-photography-institute-in-kerala-complete-student-guide", "permanent": true },
+    { "source": "/blog/categories/photography", "destination": "/blog", "permanent": true },
+    { "source": "/post/top-career-opportunities-after-a-photography-course", "destination": "/placement", "permanent": true }
   ],
   "rewrites": [
     { "source": "/about", "destination": "/about/index.html" },

@@ -2121,7 +2121,7 @@ export const BLOG_POSTS: BlogPost[] = [
     authorRole: "Cinematography Faculty",
     image: "/assets/blog/blog-wedding-cinematography.webp",
     imageAlt: "Gimbal on a tabletop tripod",
-    summary: "Never burn out a motor again. The 4-axis calibration ritual every professional camera operator performs before hitting Record.",
+    summary: "Never burn out a gimbal motor again. Learn the complete 4-axis calibration ritual every professional videographer performs before hitting Record.",
     content: [
       "If you power on your 3-axis stabilizer before mechanical balance is reached, the brushless motors will constantly fight gravity and overheat.",
       "Step 1: Balance vertical tilt with lens pointed at the ceiling. Step 2: Balance horizontal tilt. Step 3: Roll axis. Step 4: Pan axis with the gimbal tilted 45 degrees.",
@@ -2154,7 +2154,7 @@ export const BLOG_POSTS: BlogPost[] = [
     authorRole: "Design & Brand Faculty",
     image: "/assets/blog/blog-audio-capture-guide.webp",
     imageAlt: "Designer working with colour swatches",
-    summary: "Visual hierarchy, negative space, and font pairing: how understanding typography makes you a radically better video editor.",
+    summary: "Visual hierarchy, negative space, and font pairing: learn how graphic design and typography make you a stronger video editor and director.",
     content: [
       "A cinematic short film can be utterly ruined by amateurish title typography. Typography communicates tone, era, and credibility before a single word is parsed.",
       "Learn the difference between geometric sans, humanist serifs, and editorial display fonts. Let your graphic sensibilities frame every camera composition."

@@ -407,7 +407,7 @@ const routes = [
     keepFaqSchema: false,
     title: 'Gimbal balancing, step by step | Lenor Academy Blog',
     description:
-      'Step-by-step 3-axis gimbal balancing guide for smooth cinematic videography and dynamic tracking shots.',
+      'Never burn out a gimbal motor again. Learn the complete 4-axis calibration ritual every professional videographer performs before hitting Record.',
     keywords: 'Gimbal Balancing Guide, Videography Course Kerala, Lenor Academy Blog',
     h1: 'Gimbal balancing, step by step',
     intro:
@@ -431,7 +431,7 @@ const routes = [
     keepFaqSchema: false,
     title: 'Graphic design principles every visual director must know | Lenor Academy Blog',
     description:
-      'Typography hierarchy, negative space, visual tension, and color harmony for film title cards and brand directors.',
+      'Visual hierarchy, negative space, and font pairing: learn how graphic design and typography make you a stronger video editor and director.',
     keywords: 'Graphic Design Principles, Visual Media Course Kerala, Lenor Academy Blog',
     h1: 'Graphic design principles every visual director must know',
     intro:

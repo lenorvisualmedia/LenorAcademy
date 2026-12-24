@@ -1,19 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lenor Academy</title>
-    <script>
-      // Universal SPA fallback redirect
-      const path = window.location.pathname;
-      const search = window.location.search;
-      const hash = window.location.hash;
-      window.location.replace('/' + (path.startsWith('/') ? path.slice(1) : path) + search + hash);
-    </script>
+    <title>Page Not Found (404) | Lenor Academy</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        color: #fff;
+        font-family: system-ui, -apple-system, sans-serif;
+        text-align: center;
+        padding: 24px;
+      }
+      .card { max-width: 480px; }
+      h1 { font-size: 48px; margin: 0 0 12px; }
+      p { color: #a3a3a3; line-height: 1.6; margin: 0 0 24px; }
+      a {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: #fff;
+        color: #000;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+      }
+    </style>
   </head>
-  <body style="background-color: #000; color: #fff; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; margin: 0;">
-    <p>Loading Lenor Academy...</p>
+  <body>
+    <div class="card">
+      <h1>404</h1>
+      <p>The page you are looking for could not be found on Lenor Academy.</p>
+      <a href="/">Go to Lenor Academy Home</a>
+    </div>
   </body>
 </html>
-

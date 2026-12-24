@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { BLOG_POSTS } from '../data/academyData';
+import { getCourseRouteBySlug } from '../data/courseRoutes';
 
 const SITE_ORIGIN = 'https://www.lenoracademy.com';
 const GA_MEASUREMENT_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID || '').trim();
@@ -113,7 +115,28 @@ export const RouteSeo: React.FC = () => {
   useEffect(() => {
     const normalizedPath =
       pathname !== '/' && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-    const meta = ROUTE_SEO_META[normalizedPath] || ROUTE_SEO_META['/'];
+
+    let meta = ROUTE_SEO_META[normalizedPath];
+    if (!meta && normalizedPath.startsWith('/courses/')) {
+      const courseMeta = getCourseRouteBySlug(normalizedPath.replace('/courses/', ''));
+      meta = {
+        title: courseMeta.seoTitle,
+        description: courseMeta.seoDescription,
+        keywords: `${courseMeta.h1}, Lenor Academy, Kerala`,
+      };
+    } else if (!meta && normalizedPath.startsWith('/blog/')) {
+      const slug = normalizedPath.replace('/blog/', '');
+      const post = BLOG_POSTS.find((p) => p.id === slug);
+      if (post) {
+        meta = {
+          title: `${post.title} | Lenor Academy Blog`,
+          description: post.summary,
+          keywords: `${post.category}, Lenor Academy Blog`,
+        };
+      }
+    }
+    if (!meta) meta = ROUTE_SEO_META['/'];
+
     const canonicalUrl = `${SITE_ORIGIN}${normalizedPath === '/' ? '/' : normalizedPath}`;
 
     document.title = meta.title;

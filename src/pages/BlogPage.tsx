@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Clock, ArrowUpRight, Search, Sparkles } from 'lucide-react';
 import { BlogPost } from '../data/academyData';
 import { useBlogPosts } from '../hooks/useAcademyData';
@@ -17,6 +18,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   onOpenBrochure = () => {}
 }) => {
   const { posts: blogPosts } = useBlogPosts();
+  const navigate = useNavigate();
   const [selectedArticle, setSelectedArticle] = useState<BlogPost | null>(null);
   const [activeCategory, setActiveCategory] = useState<'All' | 'Photography' | 'Videography' | 'Editing' | 'Design' | 'Careers'>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -92,7 +94,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
               </div>
 
               <button
-                onClick={() => setSelectedArticle(featured)}
+                onClick={() => navigate(`/blog/${featured.id}`)}
                 className="btn btn-dark !h-12 !px-8 text-xs font-extrabold tracking-wider !bg-black !text-white hover:!bg-neutral-800 shadow-md"
               >
                 <span className="!text-white">Read Full Article</span>
@@ -161,7 +163,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
           {filteredPosts.map((post) => (
             <article
               key={post.id}
-              onClick={() => setSelectedArticle(post)}
+              onClick={() => navigate(`/blog/${post.id}`)}
               className="card !bg-white !text-black border border-neutral-200 overflow-hidden flex flex-col justify-between cursor-pointer group hover:border-black/30 hover:shadow-xl transition-all duration-300 shadow-md"
             >
               <div>

@@ -17,6 +17,8 @@ const FacilitiesPage = lazy(() => import('./pages/FacilitiesPage').then(m => ({ 
 const PlacementPage = lazy(() => import('./pages/PlacementPage').then(m => ({ default: m.PlacementPage })));
 const EventsPage = lazy(() => import('./pages/EventsPage').then(m => ({ default: m.EventsPage })));
 const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.BlogPage })));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage').then(m => ({ default: m.BlogPostPage })));
+const CoursePage = lazy(() => import('./pages/CoursePage').then(m => ({ default: m.CoursePage })));
 const CampaignsPage = lazy(() => import('./pages/CampaignsPage').then(m => ({ default: m.CampaignsPage })));
 const SuccessStoriesPage = lazy(() => import('./pages/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
 const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
@@ -156,6 +158,28 @@ function AppShell() {
                       <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
                         <BlogPage
                           onOpenEnrol={() => handleOpenEnrol('media-master')}
+                          onOpenBrochure={handleOpenBrochure}
+                        />
+                      </div>
+                    }
+                  />
+                  <Route
+                    path="/blog/:slug"
+                    element={
+                      <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
+                        <BlogPostPage
+                          onOpenEnrol={handleOpenEnrol}
+                          onOpenBrochure={handleOpenBrochure}
+                        />
+                      </div>
+                    }
+                  />
+                  <Route
+                    path="/courses/:slug"
+                    element={
+                      <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-24 pb-8 bg-black">
+                        <CoursePage
+                          onOpenEnrol={handleOpenEnrol}
                           onOpenBrochure={handleOpenBrochure}
                         />
                       </div>

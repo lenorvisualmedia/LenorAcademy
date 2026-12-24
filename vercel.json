@@ -32,13 +32,31 @@
     { "source": "/career", "destination": "/careers", "permanent": true },
     { "source": "/jobs", "destination": "/careers", "permanent": true },
     { "source": "/admissions", "destination": "/campaigns", "permanent": true },
-    { "source": "/campaign", "destination": "/campaigns", "permanent": true }
+    { "source": "/campaign", "destination": "/campaigns", "permanent": true },
+    { "source": "/news", "destination": "/blog", "permanent": true },
+    { "source": "/topstories", "destination": "/success-stories", "permanent": true },
+    { "source": "/lenorataglance", "destination": "/about", "permanent": true },
+    { "source": "/media", "destination": "/facilities", "permanent": true },
+    { "source": "/media-master-program-in-kerala", "destination": "/courses/media-master-programme", "permanent": true },
+    { "source": "/visual-media-production-in-kerala", "destination": "/courses/visual-media-production", "permanent": true },
+    { "source": "/editing-course-in-kerala", "destination": "/courses/video-editing-course", "permanent": true },
+    { "source": "/post/best-photography-institute-in-kerala-complete-student-guide", "destination": "/blog/best-photography-institute-in-kerala-complete-student-guide", "permanent": true }
   ],
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/facilities", "destination": "/facilities/index.html" },
+    { "source": "/placement", "destination": "/placement/index.html" },
+    { "source": "/events", "destination": "/events/index.html" },
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/:slug", "destination": "/blog/:slug/index.html" },
+    { "source": "/campaigns", "destination": "/campaigns/index.html" },
+    { "source": "/success-stories", "destination": "/success-stories/index.html" },
+    { "source": "/careers", "destination": "/careers/index.html" },
+    { "source": "/malappuram", "destination": "/malappuram/index.html" },
+    { "source": "/kochi", "destination": "/kochi/index.html" },
+    { "source": "/courses/:slug", "destination": "/courses/:slug/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/(.*)", "destination": "/index.html" }
   ],
   "headers": [
     {

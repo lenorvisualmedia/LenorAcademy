@@ -800,10 +800,10 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
           </span>
 
           {/* Mobile Masked Heading (Strictly uses mobile portrait poster) */}
-          <div className="block md:hidden w-full">
+          <div className="block md:hidden w-full" aria-hidden="true">
             <MaskedHeading
               text="LENOR ACADEMY"
-              tag="h1"
+              tag="div"
               mediaType="image"
               src="/assets/hero/hero-poster-mobile-v2.webp"
               fillScale={1.15}
@@ -823,10 +823,10 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = () => {
           </div>
 
           {/* Desktop Masked Heading (Strictly uses desktop landscape poster) */}
-          <div className="hidden md:block w-full">
+          <div className="hidden md:block w-full" aria-hidden="true">
             <MaskedHeading
               text="LENOR ACADEMY"
-              tag="h1"
+              tag="div"
               mediaType="image"
               src="/assets/hero/hero-poster-v2.webp"
               fillScale={1.3}

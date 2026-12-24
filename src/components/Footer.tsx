@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Download, Phone, MapPin, ArrowUpRight, Instagram } from 'lucide-react';
 import { ACADEMY_INFO } from '../data/academyData';
 
@@ -9,26 +9,15 @@ interface FooterProps {
 }
 
 const FOOTER_PROGRAMMES = [
-  { id: 'media-master', label: 'Media Master (1 Year)' },
-  { id: 'visual-media-production', label: 'Visual Media (6 Months)' },
-  { id: 'media-designing-editing', label: 'Design & Editing (6 Months)' },
-  { id: 'diploma-graphic-designing', label: 'Graphic Designing (3 Months)' },
-  { id: 'professional-editing-course', label: 'Professional Editing (3 Months)' },
-  { id: 'drone-course', label: 'Drone Course (5 Days)' },
+  { id: 'media-master', slug: 'media-master-programme', label: 'Media Master (1 Year)' },
+  { id: 'visual-media-production', slug: 'visual-media-production', label: 'Visual Media (6 Months)' },
+  { id: 'media-designing-editing', slug: 'media-design-editing', label: 'Design & Editing (6 Months)' },
+  { id: 'diploma-graphic-designing', slug: 'graphic-design-course', label: 'Graphic Designing (3 Months)' },
+  { id: 'professional-editing-course', slug: 'video-editing-course', label: 'Professional Editing (3 Months)' },
+  { id: 'drone-course', slug: 'drone-course', label: 'Drone Course (5 Days)' },
 ];
 
 export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) => {
-  const navigate = useNavigate();
-
-  const handleSelectProgramme = (programId: string) => {
-    const el = document.getElementById('programmes');
-    if (el) {
-      window.dispatchEvent(new CustomEvent('lenor-select-program', { detail: { programId } }));
-    } else {
-      navigate('/#programmes');
-    }
-  };
-
   return (
     <footer className="mt-20 border-t border-white/10 bg-black overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-16">
@@ -96,13 +85,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenBrochure, onOpenEnrol }) =
             <ul className="space-y-2.5 text-sm">
               {FOOTER_PROGRAMMES.map((prog) => (
                 <li key={prog.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectProgramme(prog.id)}
-                    className="text-[#a9a9a9] hover:text-white transition-colors block text-left cursor-pointer"
+                  <Link
+                    to={`/courses/${prog.slug}`}
+                    className="text-[#a9a9a9] hover:text-white transition-colors block text-left"
                   >
                     {prog.label}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -84,7 +84,7 @@ export const StudentVideoStories: React.FC = () => {
     !activeVideo.instagramUrl.includes('instagram.com/lenoracademy')
       ? activeVideo.instagramUrl
       : isOfficialAcademyHandle
-        ? 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z'
+        ? 'https://www.instagram.com/lenor_academy/'
         : `https://instagram.com/${normalizedHandle.replace(/^@/, '')}`;
 
   const videoSrcWithPreview = activeVideo.posterUrl

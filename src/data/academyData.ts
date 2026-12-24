@@ -209,7 +209,7 @@ export const ACADEMY_INFO = {
   careersEmail: "career@lenoracademy.com",
   careersPhone: "+91 88485 64021",
   brochurePath: "/Lenor_Academy_Brochure_2026.pdf",
-  instagram: "https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z",
+  instagram: "https://www.instagram.com/lenor_academy/",
   youtube: "https://youtube.com/@lenoracademy",
   accreditations: [
     "National Skill Development Corporation (NSDC)",
@@ -2175,6 +2175,23 @@ export const BLOG_POSTS: BlogPost[] = [
       "Flying a drone is relatively easy thanks to GPS lock. Flying a drone like a camera jib operator—smooth, multi-axis, intentional—is an art form that clients pay top dollar for.",
       "We break down the legal permissions, payload choices, and cinematic maneuvers that keep clients coming back."
     ]
+  },
+  {
+    id: "best-photography-institute-in-kerala-complete-student-guide",
+    title: "Best Photography Institute in Kerala: Complete Student Guide (2027)",
+    category: "Careers",
+    readTime: "7 min read",
+    date: "01 December 2026",
+    author: "Lenor Faculty Guild",
+    authorRole: "Admissions & Academic Board",
+    image: "/assets/blog/blog-camera-gear-guide.webp",
+    imageAlt: "Students training with mirrorless cameras and cinema rigs at Lenor Academy Kerala",
+    summary: "Complete student guide to photography, videography, cinematography, and video editing courses in Kerala — comparing fees, gear access, NSDC/MESC accreditation, and campus options in Malappuram and Kochi.",
+    content: [
+      "Choosing a photography institute in Kerala comes down to four things: hands-on camera access, real studio lighting setups, editing workstation availability, and verified placement support after graduation.",
+      "At Lenor Academy (Makkaraparamba in Malappuram and Madavana in Kochi), every student trains with zero equipment fees across 70+ mirrorless cameras, RED Epic cinema rigs, commercial studios, and 1 PC per student editing labs.",
+      "Courses range from the flagship 1-Year Media Master Programme (₹1,49,825/-) and 6-Month Visual Media Production (₹68,825/-) to 3-Month Graphic Designing or Video Editing diplomas (₹34,000/-), a 2-Month Photography Course (₹22,420/-), 6-Day Videography (₹8,600/-), and 5-Day Drone Training (₹5,990/-), all eligible for Bajaj Finance Easy EMI."
+    ]
   }
 ];
 
@@ -2684,7 +2701,7 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     roleOrBatch: 'Media Master Programme',
     description: 'From learning camera fundamentals on campus to shooting real commercial projects with confidence.',
     instagramHandle: '@lenor_academy',
-    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
+    instagramUrl: 'https://www.instagram.com/lenor_academy/',
     videoUrl: '/assets/success-videos/IMG_4156.MP4',
     sortOrder: 1,
   },
@@ -2694,7 +2711,7 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     roleOrBatch: 'Visual Media Production',
     description: 'Hands-on studio lighting, multi-cam directing, and post-production workflow that shaped my career.',
     instagramHandle: '@lenor_academy',
-    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
+    instagramUrl: 'https://www.instagram.com/lenor_academy/',
     videoUrl: '/assets/success-videos/IMG_4157.MP4',
     sortOrder: 2,
   },
@@ -2704,7 +2721,7 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     roleOrBatch: 'Cinematography & Editing',
     description: 'Daily practical shoots and mentor feedback helped me transition into a full-time creative role.',
     instagramHandle: '@lenor_academy',
-    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
+    instagramUrl: 'https://www.instagram.com/lenor_academy/',
     videoUrl: '/assets/success-videos/IMG_4158.MP4',
     sortOrder: 3,
   },
@@ -2714,7 +2731,7 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     roleOrBatch: 'Media Master Programme',
     description: 'Access to 70+ cameras, studio strobes, and 180+ editing workstations made every shoot count.',
     instagramHandle: '@lenor_academy',
-    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
+    instagramUrl: 'https://www.instagram.com/lenor_academy/',
     videoUrl: '/assets/success-videos/IMG_4159.MP4',
     sortOrder: 4,
   },
@@ -2724,7 +2741,7 @@ export const INITIAL_STORY_VIDEOS: StoryVideoItem[] = [
     roleOrBatch: 'Placed Graduate',
     description: 'How practical training and placement support at Lenor Academy launched my creative journey.',
     instagramHandle: '@lenor_academy',
-    instagramUrl: 'https://www.instagram.com/lenor_academy?hvrq=bzVidWxpb2pncW0z',
+    instagramUrl: 'https://www.instagram.com/lenor_academy/',
     videoUrl: '/assets/success-videos/IMG_4160.MP4',
     sortOrder: 5,
   },

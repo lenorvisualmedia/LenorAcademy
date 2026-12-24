@@ -1,11 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Sparkles, Download } from 'lucide-react';
+import { ArrowUpRight, Sparkles, Download, ChevronDown, BookOpen } from 'lucide-react';
 
 interface KineticMobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
   navLinks: Array<{ label: string; href: string }>;
+  courseLinks?: Array<{ label: string; duration: string; href: string }>;
   onOpenEnrol: () => void;
   onOpenBrochure?: () => void;
   currentPath: string;
@@ -15,10 +16,14 @@ export const KineticMobileMenu: React.FC<KineticMobileMenuProps> = ({
   isOpen,
   onClose,
   navLinks,
+  courseLinks = [],
   onOpenEnrol,
   onOpenBrochure,
   currentPath,
 }) => {
+  const [coursesExpanded, setCoursesExpanded] = useState(
+    () => currentPath.startsWith('/courses/')
+  );
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (isOpen) {
@@ -98,6 +103,66 @@ export const KineticMobileMenu: React.FC<KineticMobileMenuProps> = ({
                 );
               })}
             </ul>
+
+            {/* Expandable Courses Section */}
+            {courseLinks.length > 0 && (
+              <div className="py-3">
+                <button
+                  type="button"
+                  onClick={() => setCoursesExpanded((prev) => !prev)}
+                  aria-expanded={coursesExpanded}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-200 cursor-pointer ${
+                    currentPath.startsWith('/courses/')
+                      ? 'bg-white/10 text-white font-extrabold'
+                      : 'text-neutral-200 hover:text-white hover:bg-white/5 font-semibold'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <BookOpen className="w-4 h-4 text-neutral-400" />
+                    <span className="text-sm tracking-wider uppercase font-sans">
+                      Courses ({courseLinks.length})
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-neutral-400 transition-transform duration-200 ${
+                      coursesExpanded ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {coursesExpanded && (
+                  <ul className="mt-1.5 space-y-1 pl-3 list-none p-0 m-0">
+                    {courseLinks.map((course) => {
+                      const isActive = currentPath === course.href;
+                      return (
+                        <li key={course.href}>
+                          <Link
+                            to={course.href}
+                            onClick={onClose}
+                            className={`flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs transition-colors ${
+                              isActive
+                                ? 'bg-white text-black font-bold'
+                                : 'text-neutral-300 hover:text-white hover:bg-white/5'
+                            }`}
+                          >
+                            <span className="truncate">{course.label}</span>
+                            <span
+                              className={`text-[10px] shrink-0 px-2 py-0.5 rounded-full ${
+                                isActive
+                                  ? 'bg-black/10 text-black'
+                                  : 'bg-white/5 text-neutral-400'
+                              }`}
+                            >
+                              {course.duration}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
 
             {/* CTAs Section: Enrol & Brochure */}
             <div className="pt-4 flex flex-col gap-2.5">

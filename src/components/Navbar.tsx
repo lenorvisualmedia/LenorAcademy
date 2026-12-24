@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, Sparkles, Home, Info, Award, LayoutGrid } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sparkles, Home, Info, Award, LayoutGrid, ChevronDown, BookOpen } from 'lucide-react';
 import { ACADEMY_INFO } from '../data/academyData';
+import { COURSE_ROUTES } from '../data/courseRoutes';
 import { PillNav } from './PillNav';
 import { PillButton } from './PillButton';
 import { KineticMobileMenu } from './KineticMobileMenu';
@@ -14,9 +15,12 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [coursesMenuOpen, setCoursesMenuOpen] = useState(false);
+  const coursesDropdownRef = React.useRef<HTMLDivElement>(null);
   const location = useLocation();
   const isHomePage = location.pathname === '/';
   const isAdminPage = location.pathname.startsWith('/admin');
+  const isCoursePage = location.pathname.startsWith('/courses/');
   
   // On home page, navbar stays completely hidden until the hero video has played (or skip clicked)
   const [heroCompleted, setHeroCompleted] = useState(() => !isHomePage);
@@ -76,19 +80,43 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) =
     };
   }, [isHomePage, location.key]);
 
-  // Close mobile drawer on route navigation
+  // Close mobile drawer and courses dropdown on route navigation
   useEffect(() => {
     setMobileMenuOpen(false);
+    setCoursesMenuOpen(false);
   }, [location.pathname]);
 
-  // Close mobile drawer on Escape key
+  // Close mobile drawer and courses dropdown on Escape key or outside click
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setCoursesMenuOpen(false);
+      }
+    };
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (coursesDropdownRef.current && !coursesDropdownRef.current.contains(e.target as Node)) {
+        setCoursesMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
   }, []);
+
+  const courseNavItems = [
+    { label: 'Media Master Programme (MMP)', duration: '1 Year', href: `/courses/${COURSE_ROUTES[0].slug}` },
+    { label: 'Visual Media Production (VMP)', duration: '6 Months', href: `/courses/${COURSE_ROUTES[1].slug}` },
+    { label: 'Media Design & Editing', duration: '6 Months', href: `/courses/${COURSE_ROUTES[2].slug}` },
+    { label: 'Graphic Designing Course', duration: '3 Months', href: `/courses/${COURSE_ROUTES[3].slug}` },
+    { label: 'Video Editing Course', duration: '3 Months', href: `/courses/${COURSE_ROUTES[4].slug}` },
+    { label: 'Photography Course', duration: '2 Months', href: `/courses/${COURSE_ROUTES[5].slug}` },
+    { label: 'Videography Crash Course', duration: '6 Days', href: `/courses/${COURSE_ROUTES[6].slug}` },
+    { label: 'Drone Pilot Course', duration: '5 Days', href: `/courses/${COURSE_ROUTES[7].slug}` },
+  ];
 
   const navLinks = [
     { label: 'Home', href: '/' },
@@ -139,9 +167,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) =
 
         {!isAdminPage && (
           <>
-            {/* Desktop Navigation Links — PillNav with React Bits effect */}
+            {/* Desktop Navigation Links — PillNav + Courses Dropdown */}
             <div
-              className={`hidden lg:flex items-center justify-center transition-all duration-500 ${
+              className={`hidden lg:flex items-center justify-center gap-2 transition-all duration-500 ${
                 showNav
                   ? 'opacity-100 translate-y-0 pointer-events-auto'
                   : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -161,6 +189,72 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) =
                 highlightColor="#ffffff"
                 intro={false}
               />
+
+              <div
+                ref={coursesDropdownRef}
+                className="relative"
+                onMouseEnter={() => setCoursesMenuOpen(true)}
+                onMouseLeave={() => setCoursesMenuOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setCoursesMenuOpen((prev) => !prev)}
+                  aria-expanded={coursesMenuOpen}
+                  aria-haspopup="true"
+                  className={`h-9 px-3.5 rounded-full text-xs font-medium tracking-wide flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
+                    isCoursePage || coursesMenuOpen
+                      ? 'bg-white text-black font-semibold shadow-sm'
+                      : 'bg-[rgba(24,24,28,0.75)] text-[rgba(244,244,245,0.78)] hover:text-white hover:bg-[rgba(36,36,42,0.9)]'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Courses</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      coursesMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {coursesMenuOpen && (
+                  <div className="absolute right-0 top-full pt-2 w-72 z-50">
+                    <div className="rounded-2xl bg-[#0e0e12]/95 backdrop-blur-xl border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.75)] p-2">
+                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
+                        All Programmes
+                      </div>
+                      <ul className="space-y-0.5 list-none p-0 m-0">
+                        {courseNavItems.map((course) => {
+                          const active = location.pathname === course.href;
+                          return (
+                            <li key={course.href}>
+                              <Link
+                                to={course.href}
+                                onClick={() => setCoursesMenuOpen(false)}
+                                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-colors ${
+                                  active
+                                    ? 'bg-white text-black font-bold'
+                                    : 'text-neutral-200 hover:bg-white/10 hover:text-white'
+                                }`}
+                              >
+                                <span className="truncate">{course.label}</span>
+                                <span
+                                  className={`text-[10px] shrink-0 px-1.5 py-0.5 rounded-full ${
+                                    active
+                                      ? 'bg-black/10 text-black'
+                                      : 'bg-white/5 text-neutral-400'
+                                  }`}
+                                >
+                                  {course.duration}
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Actions (Brochure & Enrol) — appear after hero scroll animation */}
@@ -296,6 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnrol, onOpenBrochure }) =
           isOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
           navLinks={navLinks}
+          courseLinks={courseNavItems}
           onOpenEnrol={onOpenEnrol}
           onOpenBrochure={onOpenBrochure}
           currentPath={location.pathname}
